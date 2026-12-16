@@ -169,6 +169,39 @@ tbody tr{transition:background .3s}
 tbody tr:hover td{background:var(--ivory)}
 .pick{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--gold2);padding:6px 0;cursor:pointer;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
 .pick:hover{color:var(--navy);border-color:var(--navy)}
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 40px}
+.hl div{padding:26px 28px 24px 0}.hl div+div{padding-left:28px;border-left:1px solid var(--line)}
+.hl span{display:block;font:500 10.5px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.hl b{display:block;font:400 clamp(30px,3vw,42px)/1.1 var(--serif);color:var(--navy);margin:8px 0 6px}
+.hl p{margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hl{grid-template-columns:minmax(0,1fr)}.hl div{padding:20px 0!important;border-left:0!important}.hl div+div{border-top:1px solid var(--line)}}
+.utools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 22px}
+.utools .ufilter{margin:0}
+.usearch{display:flex;gap:10px;align-items:center}
+.usearch input,.usearch select{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font:400 13.5px var(--sans);color:var(--ink);width:auto}
+.usearch input{width:170px}
+#units tr.hit td{background:#e9c39a33}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 6px}
+.cmp button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:12px 14px;text-align:left;cursor:pointer;font:400 12px/1.4 var(--sans);color:var(--mute);transition:all .3s}
+.cmp button b{display:block;font:500 17px/1.3 var(--sans);color:var(--ink);margin-top:4px}
+.cmp button small{display:block;color:var(--gold2);margin-top:2px}
+.cmp button[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#cfd9e6}
+.cmp button[aria-pressed=true] b{color:#fff}.cmp button[aria-pressed=true] small{color:var(--goldlt)}
+@media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.pay .fit{margin:22px 0 0;font-size:14px;color:var(--mute)}.pay .fit b{color:var(--gold2);font-weight:500}
+.clu{margin-top:80px}
+.clu h3{font-size:clamp(28px,3vw,38px)}
+.clus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+@media(max-width:900px){.clus{grid-template-columns:minmax(0,1fr)}}
+.cl{background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 26px 22px;display:flex;flex-direction:column;transition:border-color .3s}
+.cl:hover{border-color:var(--gold)}
+.cl .tag{font:500 10.5px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.cl h4{margin:6px 0 4px;font:500 26px/1.2 var(--serif);color:var(--navy)}
+.cl .codes{font-size:13.5px;color:var(--mute);margin:0 0 14px}
+.cl dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0 0 18px}
+.cl dt{font-size:11.5px;color:var(--mute)}.cl dd{margin:0;font-weight:500;font-size:15px;color:var(--ink)}
+.cl dd.g{color:var(--gold2)}
+.cl button{margin-top:auto;align-self:flex-start;border:0;border-bottom:1px solid var(--gold);background:none;padding:4px 0;font:500 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--navy);cursor:pointer}
 .calc{margin-top:96px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;padding:56px;background:var(--ivory);border-radius:6px}
 @media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr);gap:32px;padding:32px 22px}}
 .calc .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:28px}
@@ -208,6 +241,14 @@ tbody tr:hover td{background:var(--ivory)}
 @media(max-width:760px){.tl{grid-template-columns:minmax(0,1fr)}.tl div{border-top:0;border-left:1px solid var(--line);padding:0 0 34px 30px}.tl div.done{border-left-color:var(--gold)}.tl div::before{left:-5px;top:8px}}
 
 /* gallery */
+.prog{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:1fr 1fr;gap:18px;margin-top:64px}
+.prog figure{margin:0;position:relative;overflow:hidden;border-radius:6px}
+.prog figure:first-child{grid-row:1/3}
+.prog img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease)}
+.prog figure:hover img{transform:scale(1.04)}
+.prog figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 14px;background:linear-gradient(transparent,#0b2a4fcc);color:#fff;font:italic 400 17px var(--serif)}
+.prog figcaption b{display:block;font:500 11px/1.4 var(--sans,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--gold2,#e9c39a);font-style:normal;margin-bottom:2px}
+@media(max-width:760px){.prog{grid-template-columns:1fr;grid-template-rows:auto;margin-top:40px}.prog figure:first-child{grid-row:auto}.prog img{aspect-ratio:4/3;height:auto}}
 .galwrap{padding-left:max(28px,calc((100vw - 1200px)/2 + 28px))}
 .gal{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 28px 8px 0;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
@@ -411,7 +452,15 @@ footer a{color:#cfd9e6}
       <h2>Giỏ hàng <em>23 căn</em></h2>
       <p class="lead">15 căn mặt tiền đại lộ Long Vân – Long Mỹ và 8 căn trực diện công viên ven kênh. Giá đã gồm VAT. Đơn giá tính trên m² sàn xây dựng, không phải m² đất.</p>
     </div>
-    <div class="tfilter ufilter" id="ufilter" role="group" aria-label="Lọc căn"></div>
+    <div class="hl rv">
+      <div><span>Giá vào thấp nhất</span><b>4,899 tỷ</b><p>LK1-55, LK1-56 thanh toán nhanh, rẻ hơn căn mặt tiền chuẩn 1,58 tỷ</p></div>
+      <div><span>Dãy công viên</span><b>−24%</b><p>đơn giá 18,6 so với 24,5 tr/m² sàn, cùng diện tích xây dựng khoảng 330 m²</p></div>
+      <div><span>Đất lớn nhất dãy</span><b>LK1-58</b><p>đất 120,4 m², giá bằng căn đất 92,5 m² (LK1-38)</p></div>
+    </div>
+    <div class="utools">
+      <div class="tfilter ufilter" id="ufilter" role="group" aria-label="Lọc căn"></div>
+      <div class="usearch"><input id="uq" type="search" placeholder="Tra mã căn, vd 55" aria-label="Tra mã căn"><select id="usort" aria-label="Sắp xếp"><option value="">Theo mã căn</option><option value="a">Giá thấp → cao</option><option value="d">Giá cao → thấp</option><option value="l">Đất lớn → nhỏ</option></select></div>
+    </div>
     <div class="scroll">
       <table>
         <thead><tr><th>Mã căn</th><th>View</th><th>Rộng × dài</th><th>Đất m²</th><th>Sàn XD m²</th><th>Niêm yết</th><th>TT nhanh −20%</th><th>Giãn 36T −6%</th><th>Vay NH −4%</th><th></th></tr></thead>
@@ -419,6 +468,14 @@ footer a{color:#cfd9e6}
       </table>
     </div>
     <p class="note">Theo bảng giá 19/10/2026. Giỏ hàng thay đổi hằng ngày, để lại số điện thoại để biết căn còn trống.</p>
+
+    <div class="clu rv" id="cum-can">
+      <span class="eyebrow">Mua theo cụm</span>
+      <h3>Cụm căn liền kề, <em style="font-style:italic;color:var(--gold)">ghép mặt tiền rộng</em></h3>
+      <p class="lead">Các căn còn trống đứng liền nhau có thể mua chung để ghép thành mặt tiền rộng cho showroom, nhà hàng, khách sạn mini hay văn phòng công ty. Bấm vào cụm để xem từng căn trong bảng.</p>
+      <div class="clus" id="clus"></div>
+      <p class="note">Cụm được xếp theo mã căn liên tiếp trong giỏ hàng hiện tại. Vui lòng xác nhận vị trí thực tế trên mặt bằng với chuyên viên trước khi đặt cọc.</p>
+    </div>
 
     <div class="calc rv" id="tinh-dong-tien">
       <div>
@@ -466,6 +523,11 @@ footer a{color:#cfd9e6}
       <div><b>Quý II/2027</b>Bàn giao nhà hoàn thiện mặt ngoài</div>
       <div><b>Quý III/2027</b>Bàn giao sổ</div>
     </div>
+    <div class="prog rv">
+      <figure><img src="images/tt-flycam-12-2026.jpg" alt="Ảnh flycam thực tế công trường Solera Quy Nhơn tháng 12/2026, bên vòng xoay Hùng Vương và kênh sinh thái" loading="lazy"><figcaption><b>Ảnh thực tế · 12/2026</b>Toàn cảnh công trường bên vòng xoay Hùng Vương</figcaption></figure>
+      <figure><img src="images/tt-cat-noc.jpg" alt="Lễ cất nóc Solera Quy Nhơn ngày 28/10/2026" loading="lazy"><figcaption><b>28/10/2026</b>Lễ cất nóc toàn dự án</figcaption></figure>
+      <figure><img src="images/tt-via-he.jpg" alt="Phố đi bộ ven kênh đã hoàn thiện trước dãy shophouse" loading="lazy"><figcaption><b>Ảnh thực tế · 10/2026</b>Phố đi bộ ven kênh đã hoàn thiện</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -477,7 +539,7 @@ footer a{color:#cfd9e6}
     </div>
   </div>
   <div class="galwrap rv"><div class="gal" id="gal" tabindex="0" aria-label="Thư viện ảnh"></div></div>
-  <div class="wrap"><p class="note">Ảnh phối cảnh mang tính minh họa. Ảnh thực tế chụp tháng 03/2025, trước khi khởi công.</p></div>
+  <div class="wrap"><p class="note">Ảnh phối cảnh mang tính minh họa. Ảnh thực tế ghi rõ thời điểm chụp; ảnh flycam 03/2025 chụp trước khi khởi công.</p></div>
 </section>
 
 <section id="hoi-dap" style="padding-top:24px">
@@ -550,11 +612,28 @@ tf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 const units=[["LK1-02","Mặt tiền","5 × 19,3",96.5,314.17,24.5],["LK1-04","Mặt tiền","5 × 19,5",97.4,329.22,24.5],["LK1-07","Mặt tiền","5 × 19,9",99.2,330.54,24.5],["LK1-08","Mặt tiền","5 × 20",99.6,330.54,24.5],["LK1-09","Mặt tiền","5 × 20,2",100.6,330.54,24.5],["LK1-12","Mặt tiền","5 × 21,2",103.6,329.22,24.5],["LK1-13","Mặt tiền","5 × 21,5",105.4,330.54,24.5],["LK1-15","Mặt tiền","5 × 22",108.3,330.54,24.5],["LK1-16","Mặt tiền","5 × 22",109.5,329.24,24.5],["LK1-24","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-26","Mặt tiền","5 × 22",110,329.24,24.5],["LK1-29","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-30","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-31","Mặt tiền","5 × 22",112.1,329.24,24.5],["LK1-32","Mặt tiền · góc","9,46 × 22,9",216.6,645.96,25.5],["LK1-38","Công viên","5 × 18,5",92.5,330.54,18.6],["LK1-48","Công viên · góc","5 × 19,3",95.6,336.16,19],["LK1-53","Công viên","5 × 21,1",106.5,330.54,18.6],["LK1-54","Công viên","5 × 21,5",108.6,330.54,18.6],["LK1-55","Công viên","5 × 22",111.5,329.22,18.6],["LK1-56","Công viên","5 × 22,6",114.3,329.22,18.6],["LK1-58","Công viên","5 × 23,8",120.4,330.54,18.6],["LK1-59","Công viên · góc","7,77 × 24,4",189.6,537.9,19]].map(u=>{const l=Math.round(u[4]*u[5]*1e6);return {c:u[0],v:u[1],k:u[2],d:u[3],x:u[4],l,p:[l*.8,l*.94,l*.96]}});
 const vn=n=>n.toLocaleString('vi-VN');
 const ty=n=>(n/1e9).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' tỷ';
-const drawU=f=>{document.getElementById('units').innerHTML=units.filter(u=>f=="Tất cả"||(f=="Lô góc"?u.v.includes("góc"):u.v.startsWith(f))).map(u=>`<tr><td><b>${u.c}</b></td><td>${u.v}</td><td>${u.k}</td><td>${vn(u.d)}</td><td>${vn(u.x)}</td><td>${ty(u.l)}</td><td class="p">${ty(u.p[0])}</td><td>${ty(u.p[1])}</td><td>${ty(u.p[2])}</td><td><button class="pick" data-u="${u.c}">Tính dòng tiền</button></td></tr>`).join('')};
+let curF="Tất cả",curC=null;
+const drawU=f=>{curF=f;const q=document.getElementById('uq').value.trim().toUpperCase().replace(/\s/g,''),so=document.getElementById('usort').value;let L=units.filter(u=>(f=="Tất cả"||(f=="Lô góc"?u.v.includes("góc"):u.v.startsWith(f)))&&(!q||u.c.replace('LK1-','').includes(q.replace('LK1-',''))||u.c.includes(q))&&(!curC||curC.includes(u.c)));if(so)L=[...L].sort((a,b)=>so=='a'?a.l-b.l:so=='d'?b.l-a.l:b.d-a.d);document.getElementById('units').innerHTML=(L.length?'':'<tr><td colspan="10">Không tìm thấy căn này trong giỏ hàng hiện tại. Gọi 0905 490 081 để hỏi căn khác.</td></tr>')+L.map(u=>`<tr><td><b>${u.c}</b></td><td>${u.v}</td><td>${u.k}</td><td>${vn(u.d)}</td><td>${vn(u.x)}</td><td>${ty(u.l)}</td><td class="p">${ty(u.p[0])}</td><td>${ty(u.p[1])}</td><td>${ty(u.p[2])}</td><td><button class="pick" data-u="${u.c}">Tính dòng tiền</button></td></tr>`).join('')};
 const uf=document.getElementById('ufilter'),ucats=["Tất cả","Mặt tiền","Công viên","Lô góc"];
 uf.innerHTML=ucats.map((c,i)=>`<button type="button" aria-pressed="${i==0}">${c} ${c=="Tất cả"?units.length:units.filter(u=>c=="Lô góc"?u.v.includes("góc"):u.v.startsWith(c)).length}</button>`).join('');
 uf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;uf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawU(ucats[[...uf.children].indexOf(b)])});
 drawU("Tất cả");
+const clusters=[
+ ["Cụm A","Mặt tiền đại lộ",["LK1-29","LK1-30","LK1-31","LK1-32"],"4 căn liền kề, kết thúc bằng lô góc ngã tư"],
+ ["Cụm B","Mặt tiền đại lộ",["LK1-07","LK1-08","LK1-09"],"3 căn chuẩn giữa dãy mặt tiền"],
+ ["Cụm C","Mặt tiền đại lộ",["LK1-12","LK1-13"],"2 căn liền kề mặt tiền"],
+ ["Cụm D","Mặt tiền đại lộ",["LK1-15","LK1-16"],"2 căn liền kề mặt tiền"],
+ ["Cụm E","Công viên ven kênh",["LK1-53","LK1-54","LK1-55","LK1-56"],"4 căn liền kề nhìn ra công viên, giá vào thấp nhất"],
+ ["Cụm F","Công viên ven kênh",["LK1-58","LK1-59"],"2 căn, có lô góc đất 189,6 m²"]
+];
+const one=units.filter(u=>!clusters.some(c=>c[2].includes(u.c))).map(u=>u.c);
+const fr=u=>parseFloat(u.k.split('×')[0].replace(',','.'));
+const m2=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
+document.getElementById('clus').innerHTML=clusters.map(([n,t,cs,d],i)=>{const U=units.filter(u=>cs.includes(u.c)),sum=f=>U.reduce((a,u)=>a+f(u),0);return `<div class="cl"><span class="tag">${t}</span><h4>${n} · ${cs.length} căn</h4><p class="codes">${cs.join(' · ')}<br>${d}</p><dl><div><dt>Mặt tiền ghép</dt><dd>${m2(sum(fr))} m</dd></div><div><dt>Tổng đất</dt><dd>${m2(sum(u=>u.d))} m²</dd></div><div><dt>Tổng sàn xây dựng</dt><dd>${m2(sum(u=>u.x))} m²</dd></div><div><dt>Tổng niêm yết</dt><dd>${ty(sum(u=>u.l))}</dd></div><div><dt>TT nhanh −20%</dt><dd class="g">${ty(sum(u=>u.p[0]))}</dd></div><div><dt>Vốn tự có nếu vay 70%</dt><dd>${ty(sum(u=>u.p[2])*.3)}</dd></div></dl><button type="button" data-i="${i}">Xem các căn trong bảng</button></div>`}).join('')+`<div class="cl"><span class="tag">Căn đơn lẻ</span><h4>${one.length} căn riêng lẻ</h4><p class="codes">${one.join(' · ')}<br>Hợp khách mua một căn để ở kết hợp kinh doanh.</p><button type="button" data-i="-1">Xem các căn trong bảng</button></div>`;
+document.getElementById('clus').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;curC=i<0?one:clusters[i][2];document.getElementById('uq').value='';uf.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j==0));drawU("Tất cả");document.getElementById('bang-gia').querySelector('.utools').scrollIntoView({behavior:'smooth'})});
+uf.addEventListener('click',()=>{curC=null},true);
+document.getElementById('uq').addEventListener('input',()=>{curC=null});
+document.getElementById('uq').addEventListener('input',()=>drawU(curF));document.getElementById('usort').addEventListener('change',()=>drawU(curF));
 const cu=document.getElementById('c-unit'),cp=document.getElementById('c-pay');
 cu.innerHTML=units.map(u=>`<option>${u.c}</option>`).join('');cu.value="LK1-55";
 const tr=n=>Math.round(n/1e6).toLocaleString('vi-VN')+' triệu';
@@ -563,20 +642,21 @@ const calc=()=>{const u=units.find(x=>x.c==cu.value),m=+cp.value,P=u.p[m];let ro
  else if(m==1)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Mỗi tháng, 35 tháng","2%/tháng: "+tr(P*.02)],["Từ tháng 13","thuê nhà 0 đồng để dùng, kinh doanh"],["Tháng 36, nhận bàn giao","lũy kế 95%"],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
  else rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Trong 90 ngày, nhận nhà","khách thêm 5%: "+tr(P*.05)],["Ngân hàng giải ngân","70%: "+tr(P*.7)],["18 tháng đầu","lãi suất 0%, chưa trả gốc"]];
  const own=m==2?P*.3:P;
- document.getElementById('c-res').innerHTML=`<div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`};
+ document.getElementById('c-res').innerHTML=`<div class="cmp" role="group" aria-label="So sánh ba phương thức">${["Thanh toán nhanh","Giãn 36 tháng","Vay ngân hàng"].map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i==m}">${n}<b>${ty(u.p[i])}</b><small>${i==0?'thấp nhất':'+'+tr(u.p[i]-u.p[0])+' so với TT nhanh'}</small></button>`).join('')}</div><div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`};
 cu.onchange=calc;cp.onchange=calc;calc();
+document.getElementById('c-res').addEventListener('click',e=>{const b=e.target.closest('.cmp button');if(!b)return;cp.value=b.dataset.m;calc()});
 const sel=document.getElementById('f-unit');
 sel.insertAdjacentHTML('beforeend',units.map(u=>`<option>${u.c}</option>`).join(''));
 document.getElementById('units').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;sel.value=b.dataset.u;cu.value=b.dataset.u;calc();document.getElementById('tinh-dong-tien').scrollIntoView()});
 
 const pays=[
- {t:"Thanh toán nhanh",d:"−20%",s:[["Cọc","50 triệu"],["7 ngày","đủ 50%, ký HĐMB"],["180 ngày","đủ 95%, nhận nhà"],["Nhận sổ","100%"]]},
- {t:"Giãn 36 tháng",d:"−6%",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Hằng tháng","2%/tháng"],["Tháng 13","thuê nhà 0 đồng để sử dụng"],["Tháng 36","đủ 95%, bàn giao"],["Nhận sổ","5% còn lại"]]},
- {t:"Vay ngân hàng",d:"−4%",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Ngân hàng","giải ngân 70%"],["Lãi suất","0% trong 18 tháng"],["Nợ gốc","ân hạn 18 tháng"]]}
+ {t:"Thanh toán nhanh",d:"−20%",f:"Khách sẵn tiền mặt, muốn giá vốn thấp nhất để bán lại hoặc cho thuê. Nhận nhà trong 6 tháng.",s:[["Cọc","50 triệu"],["7 ngày","đủ 50%, ký HĐMB"],["180 ngày","đủ 95%, nhận nhà"],["Nhận sổ","100%"]]},
+ {t:"Giãn 36 tháng",d:"−6%",f:"Khách có thu nhập đều hằng tháng, muốn có nhà mà không vay ngân hàng. Vốn ban đầu thấp nhất.",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Hằng tháng","2%/tháng"],["Tháng 13","thuê nhà 0 đồng để sử dụng"],["Tháng 36","đủ 95%, bàn giao"],["Nhận sổ","5% còn lại"]]},
+ {t:"Vay ngân hàng",d:"−4%",f:"Nhà đầu tư dùng đòn bẩy, muốn đưa nhà vào khai thác sớm. Nhận nhà sau khoảng 90 ngày.",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Ngân hàng","giải ngân 70%"],["Lãi suất","0% trong 18 tháng"],["Nợ gốc","ân hạn 18 tháng"]]}
 ];
-document.getElementById('pays').innerHTML=pays.map(p=>`<div class="pay"><h3>${p.t}</h3><div class="big">${p.d}</div><ul class="steps">${p.s.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul></div>`).join('');
+document.getElementById('pays').innerHTML=pays.map(p=>`<div class="pay"><h3>${p.t}</h3><div class="big">${p.d}</div><ul class="steps">${p.s.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><p class="fit"><b>Hợp với:</b> ${p.f}</p></div>`).join('');
 
-const gal=[["pc-1-canal","Dãy nhà phố và phố đi bộ ven kênh"],["pc-4-corner","Góc ngã tư mặt đại lộ"],["parkview","Quảng trường ven kênh"],["pc-3-aerial","Toàn cảnh bên vòng xoay Hùng Vương"],["topview","Mặt bằng nhìn từ trên cao"],["pc-2","Phối cảnh dự án"],["fly-3","Ảnh thực tế: khu đất bên kênh và vòng xoay Hùng Vương (flycam 03/2025)"],["fly-1","Ảnh thực tế: trục Long Vân – Long Mỹ nhìn về phía tây (flycam 03/2025)"],["fly-2","Ảnh thực tế: toàn cảnh khu vực, xa xa là biển Quy Nhơn (flycam 03/2025)"]];
+const gal=[["pc-1-canal","Dãy nhà phố và phố đi bộ ven kênh"],["pc-pho-dem","Phố đêm ven sông, tầng 1 kinh doanh"],["pc-mat-tien","Mặt tiền 5 tầng, cao 19,7 m"],["pc-4-corner","Góc ngã tư mặt đại lộ"],["parkview","Quảng trường ven kênh"],["pc-3-aerial","Toàn cảnh bên vòng xoay Hùng Vương"],["topview","Mặt bằng nhìn từ trên cao"],["pc-2","Phối cảnh dự án"],["tt-ven-kenh","Ảnh thực tế: lối dạo ven kênh sinh thái (10/2026)"],["tt-san-mai","Ảnh thực tế: đổ bê tông sàn mái ngày cất nóc (28/10/2026)"],["fly-3","Ảnh thực tế: khu đất bên kênh và vòng xoay Hùng Vương (flycam 03/2025)"],["fly-1","Ảnh thực tế: trục Long Vân – Long Mỹ nhìn về phía tây (flycam 03/2025)"],["fly-2","Ảnh thực tế: toàn cảnh khu vực, xa xa là biển Quy Nhơn (flycam 03/2025)"]];
 const g=document.getElementById('gal');
 g.innerHTML=gal.map(([f,c])=>`<figure><img src="images/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 const step=d=>g.scrollBy({left:d*(g.querySelector('figure').offsetWidth+parseFloat(getComputedStyle(g).columnGap||0)),behavior:'smooth'});
