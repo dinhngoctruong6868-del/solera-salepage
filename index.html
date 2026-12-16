@@ -202,6 +202,23 @@ tbody tr:hover td{background:var(--ivory)}
 .cl dt{font-size:11.5px;color:var(--mute)}.cl dd{margin:0;font-weight:500;font-size:15px;color:var(--ink)}
 .cl dd.g{color:var(--gold2)}
 .cl button{margin-top:auto;align-self:flex-start;border:0;border-bottom:1px solid var(--gold);background:none;padding:4px 0;font:500 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--navy);cursor:pointer}
+.gift{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+@media(max-width:900px){.gift{grid-template-columns:minmax(0,1fr);gap:28px}}
+.gph{position:relative;border-radius:6px;overflow:hidden}.gph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gtag{position:absolute;top:18px;left:18px;background:var(--gold);color:#fff;font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+.gift h3{font-size:clamp(30px,3.2vw,42px);margin:8px 0 14px}.gift h3 em{color:var(--gold);font-style:italic}
+.gl{list-style:none;padding:0;margin:20px 0 0}
+.gl li{display:flex;gap:18px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.gl b{font:400 22px var(--serif);color:var(--gold2);min-width:1.6em}
+.btn.dk{color:var(--navy);border-color:var(--navy)}
+.news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:800px){.news{grid-template-columns:minmax(0,1fr)}}
+.news a{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 28px;text-decoration:none;color:var(--ink);transition:border-color .3s}
+.news a:hover{border-color:var(--gold)}
+.news .src{font:500 10.5px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.news h3{font:500 24px/1.25 var(--serif);color:var(--navy);margin:8px 0 10px}
+.news p{margin:0 0 14px;font-size:14.5px;color:var(--mute)}
+.news .more{margin-top:auto;font:500 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
 .calc{margin-top:96px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;padding:56px;background:var(--ivory);border-radius:6px}
 @media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr);gap:32px;padding:32px 22px}}
 .calc .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:28px}
@@ -327,7 +344,7 @@ footer a{color:#cfd9e6}
   <div class="wrap">
     <a class="logo" href="#top"><span>SOLERA</span><small>QUY NHƠN</small></a>
     <nav aria-label="Mục lục">
-      <a href="#tong-quan">Tổng quan</a><a href="#vi-tri">Vị trí</a><a href="#san-pham">Sản phẩm</a><a href="#bang-gia">Bảng giá</a><a href="#thanh-toan">Thanh toán</a><a href="#tien-do">Tiến độ</a><a href="#hoi-dap">Hỏi đáp</a>
+      <a href="#tong-quan">Tổng quan</a><a href="#vi-tri">Vị trí</a><a href="#san-pham">Sản phẩm</a><a href="#bang-gia">Giỏ hàng</a><a href="#thanh-toan">Chính sách</a><a href="#tien-do">Tiến độ</a><a href="#tin-tuc">Tin tức</a><a href="#hoi-dap">Hỏi đáp</a>
     </nav>
     <a class="hot" href="tel:0905490081">0905 490 081</a>
   </div>
@@ -497,14 +514,31 @@ footer a{color:#cfd9e6}
 <section id="thanh-toan">
   <div class="wrap">
     <div class="head rv">
-      <span class="eyebrow">05 · Thanh toán</span>
-      <h2>Ba cách <em>thanh toán linh hoạt</em></h2>
-      <p class="lead">Đặt cọc 50 triệu mỗi căn, sau đó chọn một trong ba phương thức. Chiết khấu tính trên giá niêm yết.</p>
+      <span class="eyebrow">05 · Chính sách bán hàng</span>
+      <h2>Chính sách <em>bán hàng</em></h2>
+      <p class="lead">Áp dụng từ 20/10/2026. Đặt cọc 50 triệu mỗi căn, sau đó chọn một trong ba phương thức thanh toán. Chiết khấu tính trên giá niêm yết.</p>
     </div>
     <div class="pays rv" id="pays"></div>
     <div class="extra rv">
       <span>Khách VIP Đất Xanh Miền Trung: <b>giảm thêm 1,5%</b></span>
-      <span>Quà tặng: <b>100% hoàn thiện mặt ngoài</b> (sơn, nhôm kính, lan can, lam, sân vườn)</span>
+      <span>Quà tặng: <b>gói hoàn thiện mặt ngoài 100%</b></span>
+      <span>Pháp lý: <b>sở hữu lâu dài, sổ riêng từng căn</b></span>
+    </div>
+    <div class="gift rv" id="qua-tang">
+      <div class="gph"><img src="images/pc-mat-tien.jpg" alt="Mặt tiền shophouse Solera hoàn thiện" loading="lazy"><span class="gtag">Quà tặng</span></div>
+      <div>
+        <span class="eyebrow">Gói hoàn thiện mặt ngoài</span>
+        <h3>Nhận nhà <em>đẹp ngay từ mặt tiền</em></h3>
+        <p>Mỗi căn được chủ đầu tư tặng 100% hoàn thiện mặt ngoài theo tiêu chuẩn cao cấp, đồng bộ toàn dãy phố. Chủ nhà chỉ cần hoàn thiện nội thất bên trong theo nhu cầu.</p>
+        <ul class="gl">
+          <li><b>01</b>Sơn ngoại thất toàn bộ mặt ngoài</li>
+          <li><b>02</b>Cửa và vách nhôm kính</li>
+          <li><b>03</b>Lan can ban công</li>
+          <li><b>04</b>Lam nhôm trang trí mặt tiền</li>
+          <li><b>05</b>Cảnh quan sân vườn trước và sau nhà</li>
+        </ul>
+        <p class="note">Chủng loại, thương hiệu vật liệu cụ thể theo phụ lục hợp đồng mua bán.</p>
+      </div>
     </div>
     <p class="note">Theo chính sách bán hàng áp dụng từ 20/10/2026 đến khi có thông báo mới.</p>
   </div>
@@ -523,6 +557,7 @@ footer a{color:#cfd9e6}
       <div><b>Quý II/2027</b>Bàn giao nhà hoàn thiện mặt ngoài</div>
       <div><b>Quý III/2027</b>Bàn giao sổ</div>
     </div>
+    <p style="margin:28px 0 0"><a class="btn line dk" href="tien-do.html">Xem album ảnh tiến độ</a></p>
     <div class="prog rv">
       <figure><img src="images/tt-flycam-12-2026.jpg" alt="Ảnh flycam thực tế công trường Solera Quy Nhơn tháng 12/2026, bên vòng xoay Hùng Vương và kênh sinh thái" loading="lazy"><figcaption><b>Ảnh thực tế · 12/2026</b>Toàn cảnh công trường bên vòng xoay Hùng Vương</figcaption></figure>
       <figure><img src="images/tt-cat-noc.jpg" alt="Lễ cất nóc Solera Quy Nhơn ngày 28/10/2026" loading="lazy"><figcaption><b>28/10/2026</b>Lễ cất nóc toàn dự án</figcaption></figure>
@@ -542,10 +577,21 @@ footer a{color:#cfd9e6}
   <div class="wrap"><p class="note">Ảnh phối cảnh mang tính minh họa. Ảnh thực tế ghi rõ thời điểm chụp; ảnh flycam 03/2025 chụp trước khi khởi công.</p></div>
 </section>
 
+<section id="tin-tuc" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow">08 · Tin tức</span>
+      <h2>Tin mới <em>Quy Nhơn và Gia Lai</em></h2>
+      <p class="lead">Thông tin hạ tầng, đầu tư và sự kiện quanh dự án, tổng hợp từ báo chí chính thống.</p>
+    </div>
+    <div class="news rv" id="news"></div>
+  </div>
+</section>
+
 <section id="hoi-dap" style="padding-top:24px">
   <div class="wrap faqgrid">
     <div class="rv">
-      <span class="eyebrow">08 · Hỏi đáp</span>
+      <span class="eyebrow">09 · Hỏi đáp</span>
       <h2>Hỏi đáp <em>về Solera</em></h2>
       <p class="lead">Chưa thấy câu trả lời bạn cần? Gọi hoặc nhắn Zalo <a href="tel:0905490081" style="color:var(--gold2)">0905 490 081</a>.</p>
     </div>
@@ -662,6 +708,8 @@ g.innerHTML=gal.map(([f,c])=>`<figure><img src="images/${f}.jpg" alt="${c}" load
 const step=d=>g.scrollBy({left:d*(g.querySelector('figure').offsetWidth+parseFloat(getComputedStyle(g).columnGap||0)),behavior:'smooth'});
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+fetch('news.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{document.getElementById('news').innerHTML=N.map(n=>`<a href="${n.url}" target="_blank" rel="noopener"><span class="src">${n.source}${n.date?' · '+n.date:''}</span><h3>${n.title}</h3><p>${n.summary}</p><span class="more">Đọc bài gốc ↗</span></a>`).join('')}).catch(()=>{document.getElementById('tin-tuc').hidden=true});
 
 const faq=[
  ["Solera Quy Nhơn nằm ở đâu?","Lô HH-02 thuộc khu đô thị Long Vân, phường Quy Nhơn Bắc, tỉnh Gia Lai, ngay vòng xoay Hùng Vương và trục Long Vân – Long Mỹ."],

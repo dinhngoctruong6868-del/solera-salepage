@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ảnh tiến độ thực tế · Solera Quy Nhơn</title>
+<meta name="description" content="Album ảnh tiến độ xây dựng thực tế dự án Solera Quy Nhơn, cập nhật theo từng đợt.">
+<meta name="theme-color" content="#0b2a4f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ivory:#f7f3ec;--paper:#fffdf9;--ink:#1a2333;--mute:#6b6862;--line:#e3dacb;--navy:#0b2a4f;--navy2:#071d38;--gold:#c4874c;--gold2:#a96c33;--goldlt:#e9c39a;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:300 16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+header{background:var(--navy);color:#fff;padding:22px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{color:#fff;text-decoration:none;display:flex;flex-direction:column;line-height:1}
+.logo span{font:500 24px var(--serif);letter-spacing:.32em}
+.logo small{font:500 9px var(--sans);letter-spacing:.4em;color:var(--goldlt);margin-top:6px}
+header a.back{color:#cfd9e6;font-size:13px;letter-spacing:.08em;text-decoration:none;border:1px solid #ffffff38;border-radius:999px;padding:10px 18px}
+h1{font:400 clamp(40px,6vw,72px)/1.05 var(--serif);color:var(--navy);margin:72px 0 12px}
+h1 em{color:var(--gold);font-style:italic}
+.lead{max-width:60ch;color:var(--mute)}
+.eyebrow{font:500 11px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold2)}
+.group{margin:64px 0 0}
+.group h2{font:400 34px/1.2 var(--serif);color:var(--navy);margin:6px 0 4px}
+.group p{margin:0 0 22px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.grid button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden;display:block}
+.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.grid button:hover img{transform:scale(1.04)}
+.grid .wide{grid-column:1/-1}.grid .wide img{aspect-ratio:16/8}
+.lb{position:fixed;inset:0;background:#071d38f2;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:86vh;border-radius:4px}
+.lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cfd9e6;font:italic 400 18px var(--serif);margin:0;padding:0 70px}
+.lb button{position:absolute;background:none;border:1px solid #ffffff40;color:#fff;width:52px;height:52px;border-radius:50%;font-size:20px;cursor:pointer}
+.lb .x{top:16px;right:16px}.lb .pv{left:16px;top:50%}.lb .nx{right:16px;top:50%}
+.cta{margin:80px 0;padding:40px;background:var(--navy);color:#cfd9e6;border-radius:6px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta b{color:#fff;font:400 28px var(--serif)}
+.cta a{background:var(--gold);color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font:500 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+footer{color:var(--mute);font-size:13px;padding:0 0 60px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><span>SOLERA</span><small>QUY NHƠN</small></a><a class="back" href="./#tien-do">← Về trang dự án</a></div></header>
+<main class="wrap">
+  <span class="eyebrow" style="display:block;margin-top:72px">Album ảnh thực tế</span>
+  <h1 style="margin-top:10px">Tiến độ <em>xây dựng</em></h1>
+  <p class="lead">Ảnh chụp thực tế tại công trường Solera Quy Nhơn, xếp theo đợt mới nhất trước. Bấm vào ảnh để xem lớn.</p>
+  <div id="albums"></div>
+  <div class="cta"><div><b>Muốn xem công trường tận nơi?</b><br>Đặt lịch, chuyên viên đón anh chị tại Quy Nhơn.</div><a href="./#lien-he">Đặt lịch xem dự án</a></div>
+</main>
+<footer class="wrap">CVKD Ngọc Trường · Hotline/Zalo <a href="tel:0905490081">0905 490 081</a> · Trang do chuyên viên kinh doanh độc lập thực hiện, không phải trang chính thức của chủ đầu tư.</footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Xem ảnh"><button class="x" aria-label="Đóng">✕</button><button class="pv" aria-label="Ảnh trước">←</button><img alt=""><button class="nx" aria-label="Ảnh sau">→</button><p></p></div>
+<script>
+// Thêm đợt ảnh mới lên đầu danh sách này.
+const albums=[
+ {t:"Tháng 12/2026",d:"Flycam toàn cảnh công trường bên vòng xoay Hùng Vương và kênh sinh thái.",p:[["2026-12-flycam","Toàn cảnh công trường nhìn từ trên cao, 12/2026",1]]},
+ {t:"28/10/2026 · Lễ cất nóc",d:"Lễ cất nóc toàn dự án và đổ bê tông sàn mái.",p:[["2026-10-28-cat-noc-01","Lễ cất nóc Solera Quy Nhơn"],["2026-10-28-cat-noc-02","Nghi lễ cất nóc trên công trường"],["2026-10-28-cat-noc-03","Nghi thức cất nóc trên sàn mái"],["2026-10-28-cat-noc-04","Thép sàn mái sẵn sàng đổ bê tông"],["2026-10-28-cat-noc-05","Xe bơm bê tông lên sàn mái"],["2026-10-28-cat-noc-06","Hệ thép sàn mái nhìn về phía núi"],["2026-10-28-cat-noc-07","Toàn cảnh sàn mái nhìn về thành phố"],["2026-10-28-cat-noc-08","Bơm bê tông sàn mái"],["2026-10-28-cat-noc-09","Đổ bê tông sàn mái"],["2026-10-28-cat-noc-10","Sàn mái sau khi đổ bê tông"]]},
+ {t:"Tháng 10/2026 · Cảnh quan",d:"Phố đi bộ, lối dạo ven kênh đã hoàn thiện trước dãy nhà phố.",p:[["2026-10-pho-di-bo-3","Phố đi bộ ven kênh trước dãy shophouse"],["2026-10-loi-dao-ven-kenh","Lối dạo và lan can ven kênh sinh thái"],["2026-10-pho-di-bo-1","Quảng trường và cây xanh trước dãy nhà"],["2026-10-pho-di-bo-2","Phố đi bộ nhìn về dãy shophouse"]]}
+];
+const all=[];
+document.getElementById('albums').innerHTML=albums.map(a=>`<section class="group"><span class="eyebrow">Đợt ảnh</span><h2>${a.t}</h2><p>${a.d}</p><div class="grid">${a.p.map(([f,c,w])=>{all.push([f,c]);return `<button type="button" class="${w?'wide':''}" data-i="${all.length-1}"><img src="images/tien-do/${f}.jpg" alt="${c}" loading="lazy"></button>`}).join('')}</div></section>`).join('');
+const lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p');let cur=0;
+const show=i=>{cur=(i+all.length)%all.length;li.src=`images/tien-do/${all[cur][0]}.jpg`;li.alt=lp.textContent=all[cur][1];lb.classList.add('on')};
+document.getElementById('albums').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+lb.querySelector('.x').onclick=()=>lb.classList.remove('on');lb.querySelector('.pv').onclick=()=>show(cur-1);lb.querySelector('.nx').onclick=()=>show(cur+1);
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key=='Escape')lb.classList.remove('on');if(e.key=='ArrowLeft')show(cur-1);if(e.key=='ArrowRight')show(cur+1)});
+</script>
+</body>
+</html>
