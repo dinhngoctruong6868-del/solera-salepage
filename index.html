@@ -170,6 +170,8 @@ td.p{font-weight:500;color:var(--gold2)}
 tbody tr{transition:background .3s}
 tbody tr:hover td{background:var(--ivory)}
 .pick{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--gold2);padding:6px 0;cursor:pointer;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.cart{display:inline-block;margin-left:14px;color:var(--mute);font:400 12px var(--sans);text-decoration:none;border-bottom:1px solid var(--line);white-space:nowrap}.cart:hover{color:var(--navy);border-color:var(--navy)}
+.cartlink{display:inline-block;margin-top:14px;font-size:13.5px;color:var(--gold2)}
 .pick:hover{color:var(--navy);border-color:var(--navy)}
 .hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 40px}
 .hl div{padding:26px 28px 24px 0}.hl div+div{padding-left:28px;border-left:1px solid var(--line)}
@@ -488,7 +490,7 @@ footer a{color:#cfd9e6}
         <tbody id="units"></tbody>
       </table>
     </div>
-    <p class="note">Theo bảng giá 19/10/2026. Giỏ hàng thay đổi hằng ngày, để lại số điện thoại để biết căn còn trống.</p>
+    <p class="note">Theo bảng giá 19/10/2026. Giỏ hàng thay đổi hằng ngày: bấm "Giỏ hàng ↗" ở từng căn để xem thông tin trên hệ thống trực tuyến của Đất Xanh Miền Trung, hoặc để lại số điện thoại để biết căn còn trống.</p>
 
     <div class="clu rv" id="cum-can">
       <span class="eyebrow">Mua theo cụm</span>
@@ -664,7 +666,8 @@ const units=[["LK1-02","Mặt tiền","5 × 19,3",96.5,314.17,24.5],["LK1-04","M
 const vn=n=>n.toLocaleString('vi-VN');
 const ty=n=>(n/1e9).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' tỷ';
 let curF="Tất cả",curC=null;
-const drawU=f=>{curF=f;const q=document.getElementById('uq').value.trim().toUpperCase().replace(/\s/g,''),so=document.getElementById('usort').value;let L=units.filter(u=>(f=="Tất cả"||(f=="Lô góc"?u.v.includes("góc"):u.v.startsWith(f)))&&(!q||u.c.replace('LK1-','').includes(q.replace('LK1-',''))||u.c.includes(q))&&(!curC||curC.includes(u.c)));if(so)L=[...L].sort((a,b)=>so=='a'?a.l-b.l:so=='d'?b.l-a.l:b.d-a.d);document.getElementById('units').innerHTML=(L.length?'':'<tr><td colspan="10">Không tìm thấy căn này trong giỏ hàng hiện tại. Gọi 0905 490 081 để hỏi căn khác.</td></tr>')+L.map(u=>`<tr><td><b>${u.c}</b></td><td>${u.v}</td><td>${u.k}</td><td>${vn(u.d)}</td><td>${vn(u.x)}</td><td>${ty(u.l)}</td><td class="p">${ty(u.p[0])}</td><td>${ty(u.p[1])}</td><td>${ty(u.p[2])}</td><td><button class="pick" data-u="${u.c}">Tính dòng tiền</button></td></tr>`).join('')};
+const cart=c=>'https://cart.datxanhmientrung.com/du-an/solera-quy-nhon/can/'+c.toLowerCase();
+const drawU=f=>{curF=f;const q=document.getElementById('uq').value.trim().toUpperCase().replace(/\s/g,''),so=document.getElementById('usort').value;let L=units.filter(u=>(f=="Tất cả"||(f=="Lô góc"?u.v.includes("góc"):u.v.startsWith(f)))&&(!q||u.c.replace('LK1-','').includes(q.replace('LK1-',''))||u.c.includes(q))&&(!curC||curC.includes(u.c)));if(so)L=[...L].sort((a,b)=>so=='a'?a.l-b.l:so=='d'?b.l-a.l:b.d-a.d);document.getElementById('units').innerHTML=(L.length?'':'<tr><td colspan="10">Không tìm thấy căn này trong giỏ hàng hiện tại. Gọi 0905 490 081 để hỏi căn khác.</td></tr>')+L.map(u=>`<tr><td><b>${u.c}</b></td><td>${u.v}</td><td>${u.k}</td><td>${vn(u.d)}</td><td>${vn(u.x)}</td><td>${ty(u.l)}</td><td class="p">${ty(u.p[0])}</td><td>${ty(u.p[1])}</td><td>${ty(u.p[2])}</td><td style="white-space:nowrap"><button class="pick" data-u="${u.c}">Tính dòng tiền</button><a class="cart" href="${cart(u.c)}" target="_blank" rel="noopener" title="Xem căn ${u.c} trên giỏ hàng trực tuyến Đất Xanh Miền Trung">Giỏ hàng ↗</a></td></tr>`).join('')};
 const uf=document.getElementById('ufilter'),ucats=["Tất cả","Mặt tiền","Công viên","Lô góc"];
 uf.innerHTML=ucats.map((c,i)=>`<button type="button" aria-pressed="${i==0}">${c} ${c=="Tất cả"?units.length:units.filter(u=>c=="Lô góc"?u.v.includes("góc"):u.v.startsWith(c)).length}</button>`).join('');
 uf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;uf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawU(ucats[[...uf.children].indexOf(b)])});
@@ -693,7 +696,7 @@ const calc=()=>{const u=units.find(x=>x.c==cu.value),m=+cp.value,P=u.p[m];let ro
  else if(m==1)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Mỗi tháng, 35 tháng","2%/tháng: "+tr(P*.02)],["Từ tháng 13","thuê nhà 0 đồng để dùng, kinh doanh"],["Tháng 36, nhận bàn giao","lũy kế 95%"],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
  else rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Trong 90 ngày, nhận nhà","khách thêm 5%: "+tr(P*.05)],["Ngân hàng giải ngân","70%: "+tr(P*.7)],["18 tháng đầu","lãi suất 0%, chưa trả gốc"]];
  const own=m==2?P*.3:P;
- document.getElementById('c-res').innerHTML=`<div class="cmp" role="group" aria-label="So sánh ba phương thức">${["Thanh toán nhanh","Giãn 36 tháng","Vay ngân hàng"].map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i==m}">${n}<b>${ty(u.p[i])}</b><small>${i==0?'thấp nhất':'+'+tr(u.p[i]-u.p[0])+' so với TT nhanh'}</small></button>`).join('')}</div><div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`};
+ document.getElementById('c-res').innerHTML=`<div class="cmp" role="group" aria-label="So sánh ba phương thức">${["Thanh toán nhanh","Giãn 36 tháng","Vay ngân hàng"].map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i==m}">${n}<b>${ty(u.p[i])}</b><small>${i==0?'thấp nhất':'+'+tr(u.p[i]-u.p[0])+' so với TT nhanh'}</small></button>`).join('')}</div><div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><a class="cartlink" href="${cart(u.c)}" target="_blank" rel="noopener">Xem căn ${u.c} trên giỏ hàng trực tuyến của Đất Xanh Miền Trung ↗</a>`};
 cu.onchange=calc;cp.onchange=calc;calc();
 document.getElementById('c-res').addEventListener('click',e=>{const b=e.target.closest('.cmp button');if(!b)return;cp.value=b.dataset.m;calc()});
 const sel=document.getElementById('f-unit');
