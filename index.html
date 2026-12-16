@@ -515,9 +515,10 @@ document.getElementById('lead').addEventListener('submit',e=>{
  if(!/^(\+84|0)\d{9,10}$/.test(phone))return err.textContent='Số điện thoại chưa đúng.';
  if(!document.getElementById('f-ok').checked)return err.textContent='Vui lòng đánh dấu đồng ý để được liên hệ.';
  err.textContent='';
- try{fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).catch(()=>{})}catch(_){}
- e.target.querySelector('button').style.display='none';
- document.getElementById('f-done').style.display='block';
+ const btn=e.target.querySelector('button');btn.disabled=true;
+ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()})
+  .then(r=>{if(!r.ok)throw 0;btn.style.display='none';document.getElementById('f-done').style.display='block';})
+  .catch(()=>{btn.disabled=false;err.textContent='Chưa gửi được, vui lòng thử lại hoặc gọi/Zalo 0905 490 081.';});
 });
 }
 </script>
