@@ -145,12 +145,14 @@ nav a:hover{opacity:1}nav a:hover::after{right:0}
 .front li{padding:10px 0 10px 28px;border-top:1px solid var(--line);position:relative;font-size:15px}
 .front li::before{content:"";position:absolute;left:0;top:21px;width:14px;height:1px;background:var(--gold)}
 .floorsh{margin-top:120px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
-.floors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fplan{margin:36px 0 0;background:#fff;border-radius:6px;overflow:hidden}.fplan img{width:100%;display:block;aspect-ratio:1600/681;object-fit:contain;transition:opacity .35s}
+.floors button{all:unset;display:flex;flex-direction:column;justify-content:flex-start;box-sizing:border-box;cursor:pointer;padding:28px 22px 26px;transition:background .3s}.floors button+button{border-left:1px solid var(--line)}.floors button[aria-selected=true]{background:var(--navy)}.floors button[aria-selected=true] b{color:var(--goldlt)}.floors button[aria-selected=true] p{color:#cfd9e6}.floors button:focus-visible{outline:2px solid var(--gold)}
+.floors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .floors div{padding:34px 24px 30px}
 .floors div+div{border-left:1px solid var(--line)}
 .floors b{display:block;font:300 64px/1 var(--serif);color:var(--navy)}
 .floors p{margin:14px 0 0;font-size:14.5px;color:var(--mute)}
-@media(max-width:800px){.floors{grid-template-columns:repeat(2,minmax(0,1fr))}.floors div{padding:24px 18px}.floors div+div{border-left:0}.floors div:nth-child(even){border-left:1px solid var(--line)}.floors div:nth-child(n+3){border-top:1px solid var(--line)}.floors b{font-size:48px}}
+@media(max-width:800px){.floors button{padding:16px 4px;text-align:center}.floors p{display:none}.floors b{font-size:30px}}
 
 /* price */
 .price{background:var(--paper)}
@@ -207,6 +209,7 @@ tbody tr:hover td{background:var(--ivory)}
 .gph{position:relative;border-radius:6px;overflow:hidden}.gph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .gtag{position:absolute;top:18px;left:18px;background:var(--gold);color:#fff;font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:8px 14px;border-radius:999px}
 .gift h3{font-size:clamp(30px,3.2vw,42px);margin:8px 0 14px}.gift h3 em{color:var(--gold);font-style:italic}
+.gx{margin:16px 0 0;font-size:14.5px;color:var(--ink)}
 .gl{list-style:none;padding:0;margin:20px 0 0}
 .gl li{display:flex;gap:18px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
 .gl b{font:400 22px var(--serif);color:var(--gold2);min-width:1.6em}
@@ -450,15 +453,16 @@ footer a{color:#cfd9e6}
       </article>
     </div>
 
-    <div class="floorsh rv"><h3>Thiết kế 5 tầng, <em style="font-style:italic;color:var(--gold)">mỗi tầng một công năng</em></h3></div>
-    <div class="floors rv">
-      <div><b>01</b><p>Kinh doanh, trưng bày</p></div>
-      <div><b>02</b><p>Kinh doanh hoặc văn phòng</p></div>
-      <div><b>03</b><p>Sinh hoạt chung</p></div>
-      <div><b>04</b><p>Phòng ngủ</p></div>
-      <div><b>05</b><p>Tum, sân thượng</p></div>
+    <div class="floorsh rv" id="mat-bang"><h3>Mặt bằng 3D, <em style="font-style:italic;color:var(--gold)">mỗi tầng một công năng</em></h3></div>
+    <figure class="fplan rv"><img id="fimg" src="images/mat-bang/tang-1.jpg" alt="Mặt bằng 3D tầng 1: không gian kinh doanh và sân sau" loading="lazy"></figure>
+    <div class="floors rv" id="floors" role="tablist" aria-label="Chọn tầng">
+      <button type="button" role="tab" aria-selected="true" data-f="tang-1" data-a="Mặt bằng 3D tầng 1: không gian kinh doanh và sân sau"><b>01</b><p>Kinh doanh rộng, hợp nhiều ngành nghề, có sân sau</p></button>
+      <button type="button" role="tab" aria-selected="false" data-f="tang-2" data-a="Mặt bằng 3D tầng 2: phòng khách, bếp và sân vườn"><b>02</b><p>Phòng khách, bếp và sân vườn cho gia đình</p></button>
+      <button type="button" role="tab" aria-selected="false" data-f="tang-3" data-a="Mặt bằng 3D tầng 3: hai phòng ngủ master"><b>03</b><p>2 phòng ngủ master, phòng tắm riêng, phòng thư giãn</p></button>
+      <button type="button" role="tab" aria-selected="false" data-f="tang-4" data-a="Mặt bằng 3D tầng 4: hai phòng ngủ master"><b>04</b><p>2 phòng ngủ master, phòng tắm riêng, phòng thư giãn</p></button>
+      <button type="button" role="tab" aria-selected="false" data-f="tang-tum" data-a="Mặt bằng 3D tầng tum: sân vườn và phòng thư giãn"><b>Tum</b><p>Sân vườn trên cao, phòng thư giãn</p></button>
     </div>
-    <p class="note">Công năng từng tầng là gợi ý bố trí, chủ nhà tùy chỉnh theo nhu cầu.</p>
+    <p class="note">Bấm từng tầng để xem mặt bằng. Nội thất trong ảnh là phương án bố trí tham khảo, nhà bàn giao thô bên trong; hố thang máy đã thiết kế sẵn.</p>
   </div>
 </section>
 
@@ -491,7 +495,7 @@ footer a{color:#cfd9e6}
       <h3>Cụm căn liền kề, <em style="font-style:italic;color:var(--gold)">ghép mặt tiền rộng</em></h3>
       <p class="lead">Các căn còn trống đứng liền nhau có thể mua chung để ghép thành mặt tiền rộng cho showroom, nhà hàng, khách sạn mini hay văn phòng công ty. Bấm vào cụm để xem từng căn trong bảng.</p>
       <div class="clus" id="clus"></div>
-      <p class="note">Cụm được xếp theo mã căn liên tiếp trong giỏ hàng hiện tại. Vui lòng xác nhận vị trí thực tế trên mặt bằng với chuyên viên trước khi đặt cọc.</p>
+      <p class="note">Cụm được xếp theo mã căn liên tiếp trong cùng một dãy, không cắt qua đường nội khu. Vui lòng xác nhận vị trí trên mặt bằng phân lô với chuyên viên trước khi đặt cọc.</p>
     </div>
 
     <div class="calc rv" id="tinh-dong-tien">
@@ -525,19 +529,20 @@ footer a{color:#cfd9e6}
       <span>Pháp lý: <b>sở hữu lâu dài, sổ riêng từng căn</b></span>
     </div>
     <div class="gift rv" id="qua-tang">
-      <div class="gph"><img src="images/pc-mat-tien.jpg" alt="Mặt tiền shophouse Solera hoàn thiện" loading="lazy"><span class="gtag">Quà tặng</span></div>
+      <div class="gph"><img src="images/ht-ban-cong.jpg" alt="Mặt ngoài shophouse Solera với ban công thép, nhôm kính và sơn giả đá" loading="lazy"><span class="gtag">Quà tặng</span></div>
       <div>
         <span class="eyebrow">Gói hoàn thiện mặt ngoài</span>
         <h3>Nhận nhà <em>đẹp ngay từ mặt tiền</em></h3>
         <p>Mỗi căn được chủ đầu tư tặng 100% hoàn thiện mặt ngoài theo tiêu chuẩn cao cấp, đồng bộ toàn dãy phố. Chủ nhà chỉ cần hoàn thiện nội thất bên trong theo nhu cầu.</p>
         <ul class="gl">
-          <li><b>01</b>Sơn ngoại thất toàn bộ mặt ngoài</li>
-          <li><b>02</b>Cửa và vách nhôm kính</li>
-          <li><b>03</b>Lan can ban công</li>
-          <li><b>04</b>Lam nhôm trang trí mặt tiền</li>
-          <li><b>05</b>Cảnh quan sân vườn trước và sau nhà</li>
+          <li><b>01</b>Sơn giả đá mặt ngoài Jotun</li>
+          <li><b>02</b>Cửa nhôm vượt khổ hệ E100</li>
+          <li><b>03</b>Kính hộp Low-E dày 27,5 mm, cách nhiệt, cách âm</li>
+          <li><b>04</b>Ban công, lan can thép sơn tĩnh điện, bền màu 20–30 năm</li>
+          <li><b>05</b>Lam nhôm trang trí và cảnh quan sân vườn trước, sau nhà</li>
         </ul>
-        <p class="note">Chủng loại, thương hiệu vật liệu cụ thể theo phụ lục hợp đồng mua bán.</p>
+        <p class="gx">Kèm theo kết cấu: tường gạch đặc, hố thang máy thiết kế sẵn, chiếu sáng mặt ngoài Philips.</p>
+        <p class="note">Theo tài liệu giới thiệu dự án của chủ đầu tư. Chủng loại vật liệu cụ thể theo phụ lục hợp đồng mua bán.</p>
       </div>
     </div>
     <p class="note">Theo chính sách bán hàng áp dụng từ 20/10/2026 đến khi có thông báo mới.</p>
@@ -702,7 +707,7 @@ const pays=[
 ];
 document.getElementById('pays').innerHTML=pays.map(p=>`<div class="pay"><h3>${p.t}</h3><div class="big">${p.d}</div><ul class="steps">${p.s.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><p class="fit"><b>Hợp với:</b> ${p.f}</p></div>`).join('');
 
-const gal=[["pc-1-canal","Dãy nhà phố và phố đi bộ ven kênh"],["pc-pho-dem","Phố đêm ven sông, tầng 1 kinh doanh"],["pc-mat-tien","Mặt tiền 5 tầng, cao 19,7 m"],["pc-4-corner","Góc ngã tư mặt đại lộ"],["parkview","Quảng trường ven kênh"],["pc-3-aerial","Toàn cảnh bên vòng xoay Hùng Vương"],["topview","Mặt bằng nhìn từ trên cao"],["pc-2","Phối cảnh dự án"],["tt-ven-kenh","Ảnh thực tế: lối dạo ven kênh sinh thái (10/2026)"],["tt-san-mai","Ảnh thực tế: đổ bê tông sàn mái ngày cất nóc (28/10/2026)"],["fly-3","Ảnh thực tế: khu đất bên kênh và vòng xoay Hùng Vương (flycam 03/2025)"],["fly-1","Ảnh thực tế: trục Long Vân – Long Mỹ nhìn về phía tây (flycam 03/2025)"],["fly-2","Ảnh thực tế: toàn cảnh khu vực, xa xa là biển Quy Nhơn (flycam 03/2025)"]];
+const gal=[["pc-1-canal","Dãy nhà phố và phố đi bộ ven kênh"],["pc-pho-dem","Phố đêm ven sông, tầng 1 kinh doanh"],["pc-mat-tien","Mặt tiền 5 tầng, cao 19,7 m"],["pc-4-corner","Góc ngã tư mặt đại lộ"],["parkview","Quảng trường ven kênh"],["pc-3-aerial","Toàn cảnh bên vòng xoay Hùng Vương"],["topview","Mặt bằng nhìn từ trên cao"],["pc-2","Phối cảnh dự án"],["ht-phong-ngu","Phối cảnh nội thất: phòng ngủ master tầng 3–4"],["ht-thang-may","Phối cảnh nội thất: sảnh thang máy thiết kế sẵn"],["tt-ven-kenh","Ảnh thực tế: lối dạo ven kênh sinh thái (10/2026)"],["tt-san-mai","Ảnh thực tế: đổ bê tông sàn mái ngày cất nóc (28/10/2026)"],["fly-3","Ảnh thực tế: khu đất bên kênh và vòng xoay Hùng Vương (flycam 03/2025)"],["fly-1","Ảnh thực tế: trục Long Vân – Long Mỹ nhìn về phía tây (flycam 03/2025)"],["fly-2","Ảnh thực tế: toàn cảnh khu vực, xa xa là biển Quy Nhơn (flycam 03/2025)"]];
 const g=document.getElementById('gal');
 g.innerHTML=gal.map(([f,c])=>`<figure><img src="images/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 const step=d=>g.scrollBy({left:d*(g.querySelector('figure').offsetWidth+parseFloat(getComputedStyle(g).columnGap||0)),behavior:'smooth'});
@@ -711,6 +716,10 @@ g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='Arr
 
 fetch('news.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{document.getElementById('news').innerHTML=N.map(n=>`<a href="${n.url}" target="_blank" rel="noopener"><span class="src">${n.source}${n.date?' · '+n.date:''}</span><h3>${n.title}</h3><p>${n.summary}</p><span class="more">Đọc bài gốc ↗</span></a>`).join('')}).catch(()=>{document.getElementById('tin-tuc').hidden=true});
 
+const fl=document.getElementById('floors'),fi=document.getElementById('fimg');
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x==b));fi.style.opacity=0;const n=new Image();n.onload=()=>{fi.src=n.src;fi.alt=b.dataset.a;fi.style.opacity=1};n.src=`images/mat-bang/${b.dataset.f}.jpg`});
+['tang-2','tang-3','tang-4','tang-tum'].forEach(f=>{const io=new IntersectionObserver((en,o)=>{if(en[0].isIntersecting){new Image().src=`images/mat-bang/${f}.jpg`;o.disconnect()}});io.observe(fi)});
+
 const faq=[
  ["Solera Quy Nhơn nằm ở đâu?","Lô HH-02 thuộc khu đô thị Long Vân, phường Quy Nhơn Bắc, tỉnh Gia Lai, ngay vòng xoay Hùng Vương và trục Long Vân – Long Mỹ."],
  ["Ai là chủ đầu tư?","Regal Group là chủ đầu tư, Đất Xanh Miền Trung phát triển và phân phối."],
@@ -718,7 +727,7 @@ const faq=[
  ["Giá bán khoảng bao nhiêu?","Theo bảng giá 19/10/2026, giá niêm yết từ 6,12 tỷ (dãy công viên) đến 16,47 tỷ (lô góc mặt tiền), gồm VAT. Thanh toán nhanh được chiết khấu 20%, giá chỉ từ 4,899 tỷ."],
  ["Cần bao nhiêu tiền để bắt đầu?","Đặt cọc 50 triệu. Nếu vay ngân hàng, khách chuẩn bị 30% giá sau chiết khấu, ngân hàng giải ngân 70%, được hỗ trợ lãi 0% và ân hạn gốc 18 tháng. Với căn LK1-55, vốn tự có khoảng 1,76 tỷ."],
  ["Khi nào nhận nhà, nhận sổ?","Dự kiến bàn giao nhà hoàn thiện mặt ngoài quý II/2027 và bàn giao sổ quý III/2027."],
- ["Nhà bàn giao ở mức nào?","Bàn giao thô bên trong, được tặng 100% hoàn thiện mặt ngoài: sơn, nhôm kính, lan can, lam nhôm, cảnh quan sân vườn trước và sau nhà."],
+ ["Nhà bàn giao ở mức nào?","Bàn giao thô bên trong, được tặng 100% hoàn thiện mặt ngoài: sơn giả đá Jotun, nhôm hệ E100, kính hộp Low-E, ban công thép sơn tĩnh điện, lam nhôm và cảnh quan sân vườn trước, sau nhà. Hố thang máy đã thiết kế sẵn."],
  ["Có thể xem nhà mẫu, xem dự án thực tế không?","Có. Để lại thông tin hoặc gọi hotline để đặt lịch xem dự án và được đón tại Quy Nhơn."]
 ];
 document.getElementById('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
