@@ -547,7 +547,7 @@ footer a{color:#cfd9e6}
         <p class="note">Theo tài liệu giới thiệu dự án của chủ đầu tư. Chủng loại vật liệu cụ thể theo phụ lục hợp đồng mua bán.</p>
       </div>
     </div>
-    <p class="note">Theo chính sách bán hàng áp dụng từ 20/10/2026 đến khi có thông báo mới.</p>
+    <p class="note">Theo Quy định chính sách bán hàng dự án Solera Quy Nhơn, áp dụng từ 20/10/2026 đến khi có thông báo mới. Phần thô đủ điều kiện bàn giao hoàn thành 30/12/2026. Mọi phương thức đều cộng 0,5% lệ phí trước bạ khi nhận sổ.</p>
   </div>
 </section>
 
@@ -692,9 +692,9 @@ const cu=document.getElementById('c-unit'),cp=document.getElementById('c-pay');
 cu.innerHTML=units.map(u=>`<option>${u.c}</option>`).join('');cu.value="LK1-55";
 const tr=n=>Math.round(n/1e6).toLocaleString('vi-VN')+' triệu';
 const calc=()=>{const u=units.find(x=>x.c==cu.value),m=+cp.value,P=u.p[m];let rows;
- if(m==0)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 50%: "+tr(P*.5)],["Trong 180 ngày, nhận nhà","thêm 45%: "+tr(P*.45)],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
- else if(m==1)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Mỗi tháng, 35 tháng","2%/tháng: "+tr(P*.02)],["Từ tháng 13","thuê nhà 0 đồng để dùng, kinh doanh"],["Tháng 36, nhận bàn giao","lũy kế 95%"],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
- else rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Trong 90 ngày, nhận nhà","khách thêm 5%: "+tr(P*.05)],["Ngân hàng giải ngân","70%: "+tr(P*.7)],["18 tháng đầu","lãi suất 0%, chưa trả gốc"]];
+ if(m==0)rows=[["Đặt cọc","50 triệu, ký phiếu đặt cọc"],["Trong 7 ngày, ký HĐMB","đủ 50%: "+tr(P*.5)],["Trong 180 ngày, nhận bàn giao nhà","thêm 45%, đủ 95%: "+tr(P*.45)],["Trong 5 ngày từ thông báo nhận sổ","5% còn lại: "+tr(P*.05)+" + 0,5% lệ phí trước bạ"]];
+ else if(m==1)rows=[["Đặt cọc","50 triệu, ký phiếu đặt cọc"],["Đợt 1, trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Tháng 1 đến 35, ngày 10 hằng tháng","2%/tháng: "+tr(P*.02)],["Tháng 13, lũy kế 51%","thuê nhà 0 đồng để hoàn thiện nội thất, đưa vào sử dụng"],["Tháng 35, lũy kế 95%","nhận bàn giao nhà chính thức"],["Trong 5 ngày từ thông báo nhận sổ","5% còn lại: "+tr(P*.05)+" + 0,5% lệ phí trước bạ"]];
+ else rows=[["Đặt cọc","50 triệu, ký phiếu đặt cọc"],["Trong 7 ngày, ký HĐMB","khách đủ 25%: "+tr(P*.25)],["Trong 30 ngày","ngân hàng giải ngân 45%: "+tr(P*.45)],["Trong 90 ngày, nhận bàn giao nhà","khách thêm 5%: "+tr(P*.05)+", ngân hàng thêm 20%: "+tr(P*.2)],["60 ngày sau bàn giao","ngân hàng giải ngân 5% cuối, khách nộp 0,5% lệ phí trước bạ"],["Hỗ trợ","lãi suất 0% và ân hạn nợ gốc 18 tháng"]];
  const own=m==2?P*.3:P;
  document.getElementById('c-res').innerHTML=`<div class="cmp" role="group" aria-label="So sánh ba phương thức">${["Thanh toán nhanh","Giãn 36 tháng","Vay ngân hàng"].map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i==m}">${n}<b>${ty(u.p[i])}</b><small>${i==0?'thấp nhất':'+'+tr(u.p[i]-u.p[0])+' so với TT nhanh'}</small></button>`).join('')}</div><div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><a class="cartlink" href="${cart(u.c)}" target="_blank" rel="noopener">Xem căn ${u.c} trên giỏ hàng trực tuyến của Đất Xanh Miền Trung ↗</a>`};
 cu.onchange=calc;cp.onchange=calc;calc();
@@ -704,9 +704,9 @@ sel.insertAdjacentHTML('beforeend',units.map(u=>`<option>${u.c}</option>`).join(
 document.getElementById('units').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;sel.value=b.dataset.u;cu.value=b.dataset.u;calc();document.getElementById('tinh-dong-tien').scrollIntoView()});
 
 const pays=[
- {t:"Thanh toán nhanh",d:"−20%",f:"Khách sẵn tiền mặt, muốn giá vốn thấp nhất để bán lại hoặc cho thuê. Nhận nhà trong 6 tháng.",s:[["Cọc","50 triệu"],["7 ngày","đủ 50%, ký HĐMB"],["180 ngày","đủ 95%, nhận nhà"],["Nhận sổ","100%"]]},
- {t:"Giãn 36 tháng",d:"−6%",f:"Khách có thu nhập đều hằng tháng, muốn có nhà mà không vay ngân hàng. Vốn ban đầu thấp nhất.",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Hằng tháng","2%/tháng"],["Tháng 13","thuê nhà 0 đồng để sử dụng"],["Tháng 36","đủ 95%, bàn giao"],["Nhận sổ","5% còn lại"]]},
- {t:"Vay ngân hàng",d:"−4%",f:"Nhà đầu tư dùng đòn bẩy, muốn đưa nhà vào khai thác sớm. Nhận nhà sau khoảng 90 ngày.",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Ngân hàng","giải ngân 70%"],["Lãi suất","0% trong 18 tháng"],["Nợ gốc","ân hạn 18 tháng"]]}
+ {t:"Thanh toán nhanh",d:"−20%",f:"Khách sẵn tiền mặt, muốn giá vốn thấp nhất để bán lại hoặc cho thuê. Nhận nhà trong 6 tháng.",s:[["Cọc","50 triệu"],["7 ngày","đủ 50%, ký HĐMB"],["180 ngày","đủ 95%, nhận nhà"],["Nhận sổ","100% + 0,5% trước bạ"]]},
+ {t:"Giãn 36 tháng",d:"−6%",f:"Khách có thu nhập đều hằng tháng, muốn có nhà mà không vay ngân hàng. Vốn ban đầu thấp nhất.",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Tháng 1–35","2%/tháng, ngày 10"],["Tháng 13","đủ 51%, thuê nhà 0 đồng để sử dụng"],["Tháng 35","đủ 95%, nhận bàn giao"],["Nhận sổ","5% còn lại + 0,5% trước bạ"]]},
+ {t:"Vay ngân hàng",d:"−4%",f:"Nhà đầu tư dùng đòn bẩy, muốn đưa nhà vào khai thác sớm. Nhận nhà sau khoảng 90 ngày.",s:[["Cọc","50 triệu"],["7 ngày","khách đủ 25%, ký HĐMB"],["30 ngày","ngân hàng giải ngân 45%"],["90 ngày","khách 5% + ngân hàng 20%, nhận nhà"],["Sau bàn giao","ngân hàng 5% cuối"],["Hỗ trợ","lãi 0%, ân hạn gốc 18 tháng"]]}
 ];
 document.getElementById('pays').innerHTML=pays.map(p=>`<div class="pay"><h3>${p.t}</h3><div class="big">${p.d}</div><ul class="steps">${p.s.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><p class="fit"><b>Hợp với:</b> ${p.f}</p></div>`).join('');
 
