@@ -1,0 +1,9 @@
+# Trang tĩnh, không cần build. Netlify xuất bản thẳng thư mục gốc.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

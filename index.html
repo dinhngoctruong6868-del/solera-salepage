@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solera Quy Nhơn</title>
+<meta name="claude:search" content="Trang bán hàng (landing page) cho dự án nhà phố shophouse Solera Quy Nhơn. Người xem đọc thông tin vị trí, mặt bằng, bảng giá, chính sách thanh toán, tiến độ và để lại số điện thoại để nhận bảng giá. Giao diện xanh dương đậm, xanh da trời và cam dịu, bo góc mềm, ảnh phối cảnh lớn.">
+<meta name="description" content="Solera Quy Nhơn – 59 căn shophouse 5 tầng tại vòng xoay Hùng Vương, KĐT Long Vân, Quy Nhơn. Nhận bảng giá và chính sách mới nhất.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081a33);--ink:light-dark(#0f2747,#eef4fb);--mute:light-dark(#566a85,#a9bdd6);
+--deep:#0e3d73;--deep2:#0a2b55;--sky:#3aa6e0;--skysoft:light-dark(#eaf5fc,#0f2a4d);--gold:#f5a35c;--gold2:#e27d2c;--line:light-dark(#dde8f3,#1d3a63);--card:light-dark(#f3f8fd,#0e2647);
+--grad:linear-gradient(135deg,#0a2b55 0%,#0e3d73 55%,#1b6fae 100%);--warm:linear-gradient(120deg,#f7b26f,#ee8a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Montserrat,system-ui,sans-serif;font-weight:300;overflow-x:clip;padding-bottom:80px}
+b,strong,dd,summary{font-weight:500}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,44px)}
+h3{font-size:19px;margin:0 0 .3em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.lead{color:var(--mute);max-width:66ch;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;border-radius:999px;transition:transform .25s,box-shadow .25s,background .25s;font:600 16px Montserrat,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.gold{background:var(--warm);color:#fff;box-shadow:0 8px 22px #ee8a3c55}.btn.gold:hover{transform:translateY(-2px);box-shadow:0 12px 28px #ee8a3c77}
+.btn.ghost{border:1.5px solid #ffffff99;color:#fff;backdrop-filter:blur(6px);background:#ffffff14}.btn.ghost:hover{background:#ffffff1a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+/* draft notice */
+.draft{background:#fff3cd;color:#5b4500;font-size:13px;text-align:center;padding:6px 12px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:#0a2b55e6;backdrop-filter:blur(10px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font-family:"Playfair Display",serif;font-size:22px;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.logo small{display:block;font:500 10px Montserrat;letter-spacing:.3em;color:var(--gold);margin-top:-4px}
+nav{display:flex;gap:18px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav a{text-decoration:none;font-size:14px;white-space:nowrap;opacity:.85;padding:10px 0}nav a:hover{opacity:1;color:var(--gold)}
+header .hot{white-space:nowrap;font-weight:600;color:var(--gold);text-decoration:none}
+@media(max-width:860px){nav{display:none}header .wrap{justify-content:space-between}}
+
+/* hero */
+.hero{position:relative;color:#fff;background:var(--deep) url(images/pc-1-canal.jpg) center/cover;border-radius:0 0 48px 48px;overflow:hidden;min-height:min(88vh,760px);display:flex;align-items:flex-end;padding:0}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a2b5500 25%,#0a2b55b3 60%,#0a2b55f0 100%)}
+.hero .wrap{position:relative;padding-bottom:56px;padding-top:120px;width:100%}
+.hero h1{font-size:clamp(40px,7vw,76px);margin-bottom:12px}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:44ch;margin:0 0 24px;color:#e6eef0}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
+.badges div{background:#ffffff14;backdrop-filter:blur(8px);border:1px solid #ffffff2e;border-radius:20px;padding:16px 20px}
+.badges b{display:block;font-size:24px;color:var(--gold);font-weight:600;line-height:1.2}
+.badges span{font-size:13px;color:#d6e6f5}
+@media(max-width:720px){.badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* overview */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line)}
+.facts{gap:12px;border:0!important}.facts div{padding:18px 22px;background:var(--card);border-radius:20px;display:grid;grid-template-columns:8.5em 1fr;gap:12px}
+.facts dt{color:var(--mute);font-size:14px}.facts dd{margin:0;font-weight:500}
+
+/* location */
+.loc{background:var(--grad);color:#fff;border-radius:48px;margin:0 12px}
+.loc .lead{color:#cfe2f4}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.split img{border-radius:28px 28px 28px 4px;box-shadow:0 24px 48px #0004;width:100%;aspect-ratio:16/10;object-fit:cover}
+.times{list-style:none;margin:0;padding:0}
+.times li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:11px 0}
+.times .bar{grid-column:1/-1;height:6px;background:#ffffff1f;border-radius:6px}
+.times .bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa6e0,#f5a35c);border-radius:6px}
+.times b{color:var(--gold);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.loc .note{color:#a9c4e0}
+.ufilter{margin-bottom:16px}.ufilter button{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.calc{margin-top:36px;background:var(--bg);border-radius:28px;padding:28px;box-shadow:0 12px 32px light-dark(#0e3d731a,#0005)}
+.calc label{color:var(--ink)}.calc select{background:var(--card);color:var(--ink);border-color:var(--line)}
+.ctop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.ctop div{background:var(--skysoft);border-radius:18px;padding:14px 18px}.ctop span{display:block;font-size:13px;color:var(--mute)}.ctop b{font:500 24px "Playfair Display",serif;color:var(--gold2)}
+@media(max-width:600px){.ctop{grid-template-columns:minmax(0,1fr)}}
+.tfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.tfilter button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #ffffff4d;background:#ffffff10;color:#fff;font:400 14px Montserrat,sans-serif;cursor:pointer}.tfilter button[aria-pressed=true]{background:var(--warm);border-color:transparent;font-weight:500;color:#fff}
+
+/* vr */
+.vr{padding-bottom:0}
+.vrbox{position:relative;display:block;border-radius:32px;overflow:hidden;text-decoration:none}
+.vrbox img{width:100%;aspect-ratio:21/9;object-fit:cover;transition:transform .8s}
+.vrbox:hover img{transform:scale(1.04)}
+.vrbox::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0a2b5599,#1b6fae4d)}
+.vrbox .play{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:500 clamp(40px,8vw,88px) "Playfair Display",serif;color:#fff;letter-spacing:.04em}
+.vrbox .btn{position:absolute;z-index:1;left:50%;bottom:24px;transform:translateX(-50%)}
+@media(max-width:600px){.vrbox img{aspect-ratio:4/3}}
+/* fronts */
+.fronts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.fronts{grid-template-columns:minmax(0,1fr)}}
+.front{background:var(--card);border-radius:28px;overflow:hidden;transition:transform .35s,box-shadow .35s}.front:hover{transform:translateY(-4px);box-shadow:0 20px 40px light-dark(#0e3d7322,#0006)}
+.front img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.front div{padding:26px 28px}
+.front ul{margin:10px 0 0;padding-left:18px;color:var(--mute)}
+
+/* build */
+.floors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:8px}
+.floors div{background:var(--skysoft);border-radius:20px;padding:16px 18px}
+.floors b{font-size:32px;font-family:"Playfair Display",serif;color:var(--sky)}
+@media(max-width:760px){.floors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* price */
+.price{background:var(--skysoft);border-radius:48px;margin:0 12px}
+.price .scroll{border-radius:24px;box-shadow:0 12px 32px light-dark(#0e3d731a,#0005)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th,td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--deep);color:#fff;font-weight:500;font-size:14px}
+td.p{font-weight:600;color:var(--gold2)}
+tr:hover td{background:light-dark(#fff4ea,#13335c)}
+.pick{background:none;border:1px solid var(--gold2);color:var(--gold2);border-radius:999px;padding:6px 12px;cursor:pointer;font:500 13px Montserrat;min-height:36px}
+
+/* pay */
+.pays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.pays{grid-template-columns:minmax(0,1fr)}}
+.pay{border:1px solid var(--line);border-radius:28px;padding:28px;background:var(--bg);transition:transform .35s,box-shadow .35s}.pay:hover{transform:translateY(-4px);box-shadow:0 20px 40px light-dark(#0e3d731f,#0006)}
+.pay:nth-child(1){background:var(--grad);color:#fff;border:0}.pay:nth-child(1) .steps b{color:#fff}.pay:nth-child(1) .steps li{border-color:#ffffff33}.pay:nth-child(1) .big{color:var(--gold)}
+.pay .big{font:500 48px/1 "Playfair Display",serif;color:var(--gold2);margin:8px 0 14px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:4.5em 1fr;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.steps b{color:var(--ink)}
+.extra{margin-top:22px;padding:20px 28px;background:var(--warm);color:#fff;border-radius:28px;display:flex;flex-wrap:wrap;gap:8px 32px}
+.extra b{color:#fff}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.tl div{padding:22px 16px 0 0;border-top:3px solid var(--line);position:relative}
+.tl div.done{border-color:var(--sky)}
+.tl div::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.tl div.done::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 6px #f5a35c33}
+.tl b{display:block;font-size:20px}
+@media(max-width:720px){.tl{grid-template-columns:minmax(0,1fr)}.tl div{border-top:0;border-left:3px solid var(--line);padding:0 0 22px 22px}.tl div.done{border-color:var(--sky)}.tl div::before{left:-9px;top:0}}
+
+/* gallery */
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(86%,760px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:28px}
+.gal figcaption{font-size:14px;color:var(--mute);padding-top:8px}
+.galnav{display:flex;gap:8px;margin-top:12px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--gold2);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--mute);max-width:75ch}
+
+/* form */
+.contact{background:var(--deep2) url(images/parkview.jpg) center/cover;position:relative;color:#fff;border-radius:48px 48px 0 0;overflow:hidden;margin-top:24px}
+.contact::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0a2b55f2,#0e3d73d9 60%,#1b6faecc)}
+.contact .wrap{position:relative}
+form{background:#fff;color:#0f2747;border-radius:32px;padding:32px;box-shadow:0 30px 60px #0005;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,select{font:16px Montserrat,sans-serif;padding:12px 18px;border:1px solid #cfdcea;border-radius:16px;min-height:50px;background:#f6f9fd;color:#0f2747;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:#3aa6e0;box-shadow:0 0 0 4px #3aa6e033}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:#52666d}
+.chk input{width:20px;min-height:20px;margin-top:2px;flex:none}
+.ok{display:none;background:#e8f5ee;color:#1d5a3a;padding:14px;border-radius:6px}
+.err{color:#b3261e;font-size:13px;min-height:1em}
+.agent{display:flex;gap:16px;align-items:center;margin-top:24px}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--warm);color:#fff;display:grid;place-items:center;font:600 24px "Playfair Display",serif;flex:none}
+
+footer{background:#061a36;color:#a9bdd6;font-size:14px;padding:40px 0}
+footer b{color:#fff}
+
+/* bottom bar */
+.dock{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;display:grid;grid-template-columns:1fr 1fr 1.4fr;background:#0a2b55eb;backdrop-filter:blur(10px);border-radius:999px;overflow:hidden;box-shadow:0 10px 30px #0006}
+.dock a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.dock a+a{border-left:1px solid #ffffff22}
+.dock a.g{background:var(--warm);color:#fff}
+@media(min-width:900px){.dock{left:auto;right:24px;bottom:24px;grid-template-columns:auto auto auto}.dock a{padding:0 24px}}
+
+/* ---- v3: phong cách sang, nền ngà, chữ Montserrat + Playfair ---- */
+:root{--bg:light-dark(#f8f5ee,#081a33);--card:light-dark(#ffffff,#0e2647);--skysoft:light-dark(#eef5fb,#0f2a4d);--ink:light-dark(#1b2638,#eef4fb);--mute:light-dark(#5c6676,#a9bdd6);--line:light-dark(#e8e1d2,#1d3a63);
+--gtext:linear-gradient(100deg,#0e3d73,#1b6fae 45%,#3aa6e0 60%,#0e3d73);--gwarm:linear-gradient(100deg,#c8661c,#ee8a3c 45%,#f7b26f 58%,#d97424)}
+body{font-weight:400;font-size:16px;line-height:1.6}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:700;letter-spacing:-.005em}
+h2{font:600 clamp(22px,2.6vw,28px)/1.25 Montserrat,sans-serif;color:var(--ink)}
+h2 em{display:block;font:italic 700 clamp(34px,4.6vw,52px)/1.12 "Playfair Display",Georgia,serif;background:var(--gtext);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.loc h2,.contact h2{color:#fff}.loc h2 em,.contact h2 em{background:var(--gwarm);-webkit-background-clip:text;background-clip:text}
+section{padding:84px 0}
+header{background:transparent;backdrop-filter:none;position:sticky;padding:12px 0}
+header .wrap{background:light-dark(#fffdf8e6,#0a2b55e6);backdrop-filter:blur(14px);border-radius:22px;box-shadow:0 10px 30px #0e3d7314;color:var(--ink);height:64px;padding:0 18px 0 22px}
+.logo{color:#0e3d73}.logo small{color:#ee8a3c}
+nav a{opacity:.75;font-weight:500}nav a:hover{color:#1b6fae}
+header .hot{background:var(--warm);color:#fff;padding:10px 18px;border-radius:999px;box-shadow:0 6px 16px #ee8a3c40}
+.hero{margin:8px 16px 0;border-radius:32px;min-height:min(82vh,720px);align-items:center}
+.hero::before{background:linear-gradient(90deg,#0a2b55b3 0%,#0a2b5540 45%,#0a2b5500 70%)}
+.hero .wrap{padding:60px 20px}
+.hero h1,.hero p,.hero .cta{max-width:480px}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.05}
+.hero .wrap>h1{padding-top:0}
+.hero .badges{max-width:none}
+.badges div{background:#ffffffe8;border:0;color:var(--ink);box-shadow:0 10px 30px #0003;text-align:center}
+.badges b{font:italic 700 26px "Playfair Display",serif;background:var(--gtext);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badges span{color:#5c6676}
+.facts div{background:var(--card);box-shadow:0 6px 24px light-dark(#0e3d730d,#0004)}
+.facts dt{color:#c8661c;font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase}
+.front,.pay,.calc,form{box-shadow:0 10px 34px light-dark(#0e3d7314,#0005)}
+.front,.pay{background:var(--card);border:0}
+.pay .big{font-style:italic;font-weight:700;background:var(--gwarm);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay:nth-child(1) .big{background:none;color:#f7b26f}
+.price{background:transparent}
+.price .scroll{background:var(--card)}
+th{background:#0e3d73;font-weight:600}
+td.p{color:#c8661c}
+.floors div{background:var(--card);box-shadow:0 6px 20px light-dark(#0e3d730f,#0004)}
+.floors b{font-style:italic;font-weight:700}
+.btn.gold{background:var(--warm)}
+.hero .btn.ghost{background:#ffffff26}
+.facts div{grid-template-columns:1fr;gap:4px}
+.hero .wrap>h1,.hero .wrap>p,.hero .wrap>.cta{position:relative}
+.hero .panel{max-width:500px;background:#0a2b5559;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff33;border-radius:28px;padding:32px 34px}
+.hero .panel p{color:#eef4fb}
+.hero::before{background:linear-gradient(90deg,#0a2b5566 0%,#0a2b5500 55%)}
+@media(max-width:600px){.hero{margin:6px 8px 0;border-radius:24px}.hero .panel{padding:24px 22px}.badges b{font-size:20px}.badges div{padding:12px}section{padding:60px 0}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">SOLERA<small>QUY NHƠN</small></a>
+    <nav aria-label="Mục lục">
+      <a href="#tong-quan">Tổng quan</a><a href="#vi-tri">Vị trí</a><a href="#tour-360">360°</a><a href="#san-pham">Sản phẩm</a>
+      <a href="#bang-gia">Bảng giá</a><a href="#thanh-toan">Thanh toán</a><a href="#tien-do">Tiến độ</a><a href="#hoi-dap">Hỏi đáp</a><a href="#lien-he">Liên hệ</a>
+    </nav>
+    <a class="hot" href="tel:0905490081">0905 490 081</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="panel">
+    <h1>Solera Quy Nhơn</h1>
+    <p>Dãy nhà phố thương mại 5 tầng ngay vòng xoay Hùng Vương, hai mặt tiền đại lộ và kênh sinh thái, sở hữu lâu dài.</p>
+    <div class="cta">
+      <a class="btn gold" href="#lien-he">Nhận bảng giá mới nhất</a>
+      <a class="btn ghost" href="#bang-gia">Xem căn đang bán</a>
+    </div>
+    </div>
+    <div class="badges">
+      <div><b>Từ 4,899 tỷ</b><span>giá thanh toán nhanh, chiết khấu 20%</span></div>
+      <div><b>23 căn</b><span>đang mở bán, cọc 50 triệu</span></div>
+      <div><b>Vay 70%</b><span>lãi 0% và ân hạn gốc 18 tháng</span></div>
+      <div><b>Lâu dài</b><span>đất ở đô thị, sổ riêng từng căn</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="tong-quan">
+  <div class="wrap">
+    <h2>Tổng quan <em>dự án</em></h2>
+    <p class="lead">Solera là cụm nhà phố thương mại nằm ở cửa ngõ phía tây bắc Quy Nhơn, nơi trục Long Vân – Long Mỹ gặp vòng xoay Hùng Vương, giữa khu đô thị Long Vân đang hình thành.</p>
+    <dl class="facts">
+      <div><dt>Vị trí</dt><dd>Lô HH-02, KĐT Long Vân, phường Quy Nhơn Bắc, tỉnh Gia Lai (Bình Định cũ)</dd></div>
+      <div><dt>Chủ đầu tư</dt><dd>Regal Group</dd></div>
+      <div><dt>Phát triển & phân phối</dt><dd>Đất Xanh Miền Trung</dd></div>
+      <div><dt>Quy mô</dt><dd>1,35 ha, 59 căn shophouse</dd></div>
+      <div><dt>Sản phẩm</dt><dd>Nhà phố 5 tầng, đất 92,5–216,6 m², sàn xây dựng 314–646 m²</dd></div>
+      <div><dt>Pháp lý</dt><dd>Đất ở đô thị, sở hữu lâu dài, đã có quy hoạch 1/500 và giấy phép hạ tầng</dd></div>
+      <div><dt>Giá tham khảo</dt><dd>Niêm yết 6,12–16,47 tỷ, thanh toán nhanh từ 4,899 tỷ (gồm VAT)</dd></div>
+      <div><dt>Bàn giao</dt><dd>Tặng 100% hoàn thiện mặt ngoài, sân vườn trước và sau</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="loc" id="vi-tri">
+  <div class="wrap split">
+    <img src="images/pc-3-aerial.jpg" alt="Phối cảnh Solera Quy Nhơn nhìn từ trên cao, bên vòng xoay Hùng Vương và kênh sinh thái" loading="lazy">
+    <div>
+      <h2>Cửa ngõ <em>Quy Nhơn mới</em></h2>
+      <p class="lead">Nằm trên trục giao thông chính vào thành phố, kết nối nhanh với khu công nghiệp, ga tàu, trung tâm hành chính và biển.</p>
+      <div class="tfilter" id="tfilter" role="group" aria-label="Lọc theo nhóm"></div>
+      <ul class="times" id="times"></ul>
+      <p class="note">Thời gian di chuyển bằng ô tô, ước tính và có thể khác theo giờ cao điểm.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vr" id="tour-360">
+  <div class="wrap">
+    <h2>Tham quan <em>360°</em></h2>
+    <p class="lead">Xem toàn cảnh dự án, tiện ích, phối cảnh và vị trí qua tour thực tế ảo chính thức của Solera Quy Nhơn. Kéo để xoay, bấm vào điểm để chuyển cảnh.</p>
+    <a class="vrbox" href="https://vr.soleraquynhon.vn/" target="_blank" rel="noopener">
+      <img src="images/pc-3-aerial.jpg" alt="" loading="lazy">
+      <span class="play">360°</span>
+      <span class="btn gold">Mở tour 360°</span>
+    </a>
+  </div>
+</section>
+
+<section id="san-pham">
+  <div class="wrap">
+    <h2>Hai mặt tiền, <em>hai cách khai thác</em></h2>
+    <p class="lead">Dự án chia hai dãy: một dãy hướng ra đại lộ để kinh doanh, một dãy hướng ra kênh và công viên để vừa ở vừa làm dịch vụ.</p>
+    <div class="fronts">
+      <article class="front">
+        <img src="images/pc-4-corner.jpg" alt="Phối cảnh dãy shophouse mặt đại lộ" loading="lazy">
+        <div>
+          <h3>Mặt đại lộ Long Vân – Long Mỹ</h3>
+          <p>Mặt đường quy hoạch 7,5 m – 27 m – 7,5 m, lưu lượng xe lớn, hợp làm showroom, ngân hàng, chuỗi bán lẻ, văn phòng.</p>
+          <ul><li>Dành cho nhà đầu tư cho thuê và thương hiệu kinh doanh</li><li>Tầng trệt thông thủy cao, mặt kính trưng bày</li></ul>
+        </div>
+      </article>
+      <article class="front">
+        <img src="images/parkview.jpg" alt="Phối cảnh dãy shophouse nhìn ra kênh và phố đi bộ" loading="lazy">
+        <div>
+          <h3>Mặt kênh và công viên</h3>
+          <p>Nhìn ra kênh sinh thái và phố đi bộ ven kênh, yên tĩnh hơn, hợp cho gia đình ở kết hợp cà phê, spa, homestay.</p>
+          <ul><li>Dành cho gia đình muốn an cư và kinh doanh nhỏ</li><li>View mặt nước và công viên lâu dài</li></ul>
+        </div>
+      </article>
+    </div>
+
+    <h3 style="margin-top:48px">Thiết kế 5 tầng, mỗi tầng một công năng</h3>
+    <div class="floors">
+      <div><b>1</b><p>Kinh doanh, trưng bày</p></div>
+      <div><b>2</b><p>Kinh doanh hoặc văn phòng</p></div>
+      <div><b>3</b><p>Sinh hoạt chung</p></div>
+      <div><b>4</b><p>Phòng ngủ</p></div>
+      <div><b>5</b><p>Tum, sân thượng</p></div>
+    </div>
+    <p class="note">Công năng từng tầng là gợi ý bố trí, chủ nhà tùy chỉnh theo nhu cầu.</p>
+  </div>
+</section>
+
+<section class="price" id="bang-gia">
+  <div class="wrap">
+    <h2>Giỏ hàng <em>23 căn</em></h2>
+    <p class="lead">15 căn mặt tiền đại lộ Long Vân – Long Mỹ và 8 căn trực diện công viên ven kênh. Giá đã gồm VAT. Đơn giá tính trên m² sàn xây dựng, không phải m² đất.</p>
+    <div class="tfilter ufilter" id="ufilter" role="group" aria-label="Lọc căn"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Mã căn</th><th>View</th><th>Rộng × dài</th><th>Đất m²</th><th>Sàn XD m²</th><th>Niêm yết</th><th>TT nhanh −20%</th><th>Giãn 36T −6%</th><th>Vay NH −4%</th><th></th></tr></thead>
+        <tbody id="units"></tbody>
+      </table>
+    </div>
+    <p class="note">Theo bảng giá 19/10/2026. Giỏ hàng thay đổi hằng ngày, để lại số điện thoại để biết căn còn trống.</p>
+
+    <div class="calc" id="tinh-dong-tien">
+      <h3>Tính dòng tiền cho căn bạn chọn</h3>
+      <div class="row2">
+        <label>Căn<select id="c-unit"></select></label>
+        <label>Phương thức<select id="c-pay"><option value="0">Thanh toán nhanh (−20%)</option><option value="1">Giãn 36 tháng (−6%)</option><option value="2">Vay ngân hàng (−4%)</option></select></label>
+      </div>
+      <div class="cres" id="c-res"></div>
+      <p class="note">Số tiền làm tròn đến triệu đồng, chưa gồm 0,5% lệ phí trước bạ và các ưu đãi cộng thêm. Lịch chính xác theo hợp đồng mua bán.</p>
+    </div>
+  </div>
+</section>
+
+<section id="thanh-toan">
+  <div class="wrap">
+    <h2>Ba cách <em>thanh toán linh hoạt</em></h2>
+    <p class="lead">Đặt cọc 50 triệu mỗi căn, sau đó chọn một trong ba phương thức. Chiết khấu tính trên giá niêm yết.</p>
+    <div class="pays" id="pays"></div>
+    <div class="extra">
+      <span>Khách VIP Đất Xanh Miền Trung: <b>giảm thêm 1,5%</b></span>
+      <span>Quà tặng: <b>100% hoàn thiện mặt ngoài</b> (sơn, nhôm kính, lan can, lam, sân vườn)</span>
+    </div>
+    <p class="note">Theo chính sách bán hàng áp dụng từ 20/10/2026 đến khi có thông báo mới.</p>
+  </div>
+</section>
+
+<section id="tien-do" style="padding-top:24px">
+  <div class="wrap">
+    <h2>Tiến độ <em>xây dựng</em></h2>
+    <p class="lead">Dự án đã cất nóc, đang hoàn thiện phần thô.</p>
+    <div class="tl">
+      <div class="done"><b>28/10/2026</b>Cất nóc toàn dự án</div>
+      <div><b>30/12/2026</b>Hoàn thành phần thô</div>
+      <div><b>Quý II/2027</b>Bàn giao nhà hoàn thiện mặt ngoài</div>
+      <div><b>Quý III/2027</b>Bàn giao sổ</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:24px">
+  <div class="wrap">
+    <h2>Hình ảnh <em>dự án</em></h2>
+    <div class="gal" id="gal" tabindex="0" aria-label="Thư viện ảnh"></div>
+    <div class="galnav"><button id="prev" aria-label="Ảnh trước">‹</button><button id="next" aria-label="Ảnh sau">›</button></div>
+    <p class="note">Ảnh phối cảnh mang tính minh họa. Ảnh thực tế chụp tháng 03/2025, trước khi khởi công.</p>
+  </div>
+</section>
+
+<section id="hoi-dap" style="padding-top:24px">
+  <div class="wrap" style="max-width:900px">
+    <h2>Hỏi đáp <em>về Solera</em></h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="contact" id="lien-he">
+  <div class="wrap split">
+    <div>
+      <h2>Nhận bảng giá <em>và chính sách</em></h2>
+      <p class="lead" style="color:#cfdde0">Để lại thông tin, chuyên viên sẽ gửi bảng giá, mặt bằng và tính dòng tiền cho căn bạn quan tâm trong vòng 30 phút (giờ hành chính).</p>
+      <div class="agent">
+        <div class="avatar">NT</div>
+        <div><b>CVKD Ngọc Trường</b><br>Hotline/Zalo: <a href="tel:0905490081">0905 490 081</a><br><span style="color:#a9c0c6;font-size:14px">Đất Xanh Miền Trung</span></div>
+      </div>
+    </div>
+    <form id="lead" name="lead" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="lead"><p hidden><label>Bỏ trống<input name="bot-field"></label></p>
+      <label>Họ và tên *<input id="f-name" name="name" autocomplete="name" required></label>
+      <div class="row2">
+        <label>Số điện thoại *<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+        <label>Email<input id="f-email" name="email" type="email" autocomplete="email"></label>
+      </div>
+      <div class="row2">
+        <label>Nhu cầu<select id="f-need" name="need"><option>Chưa xác định</option><option>Vừa ở vừa kinh doanh</option><option>Đầu tư cho thuê</option><option>Tự kinh doanh</option></select></label>
+        <label>Căn quan tâm<select id="f-unit" name="unit"><option>Chưa chọn</option></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-ok" name="consent" value="yes" required>Tôi đồng ý cho chuyên viên liên hệ qua điện thoại, Zalo, email để tư vấn dự án, theo <a href="privacy.html" style="color:#1b6fae">chính sách bảo mật</a>.</label>
+      <div class="err" id="f-err" role="alert"></div>
+      <button class="btn gold" type="submit">Nhận bảng giá</button>
+      <div class="ok" id="f-done" role="status">Cảm ơn bạn! Chuyên viên sẽ liên hệ sớm. Cần gấp, gọi 0905 490 081.</div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Solera Quy Nhơn</b> · Lô HH-02, KĐT Long Vân, phường Quy Nhơn Bắc, tỉnh Gia Lai</p>
+    <p>Tư vấn: CVKD Ngọc Trường · 0905 490 081 · danangreal.click · <a href="privacy.html">Chính sách bảo mật</a></p>
+    <p style="font-size:13px">Trang do chuyên viên kinh doanh độc lập thực hiện, không phải trang chính thức của chủ đầu tư. Hình ảnh minh họa; giá, chính sách và tiến độ có thể thay đổi theo thông báo của chủ đầu tư.</p>
+  </div>
+</footer>
+
+<div class="dock">
+  <a href="tel:0905490081">Gọi ngay</a>
+  <a href="https://zalo.me/0905490081">Zalo</a>
+  <a class="g" href="#lien-he">Nhận bảng giá</a>
+</div>
+
+<script>
+{
+const times=[["Khu đô thị FPT AI City",2,"Công nghệ, việc làm"],["Khu công nghiệp Phú Tài",6,"Công nghệ, việc làm"],["Ga Diêu Trì",7,"Giao thông"],["Trung tâm hành chính tỉnh",14,"Hành chính"],["Trung tâm Quy Nhơn",14,"Hành chính"],["Biển Quy Nhơn",14,"Biển, du lịch"],["Sân bay Phù Cát",33,"Giao thông"]];
+const cats=["Tất cả",...new Set(times.map(t=>t[2]))];
+const tf=document.getElementById('tfilter');
+tf.innerHTML=cats.map((c,i)=>`<button type="button" aria-pressed="${i==0}">${c}</button>`).join('');
+const drawT=c=>{document.getElementById('times').innerHTML=times.filter(t=>c=="Tất cả"||t[2]==c).map(([n,m])=>`<li><span>${n}</span><b>${m} phút</b><span class="bar"><i style="width:${m/35*100}%"></i></span></li>`).join('')};
+drawT("Tất cả");
+tf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawT(b.textContent)});
+
+const units=[["LK1-02","Mặt tiền","5 × 19,3",96.5,314.17,24.5],["LK1-04","Mặt tiền","5 × 19,5",97.4,329.22,24.5],["LK1-07","Mặt tiền","5 × 19,9",99.2,330.54,24.5],["LK1-08","Mặt tiền","5 × 20",99.6,330.54,24.5],["LK1-09","Mặt tiền","5 × 20,2",100.6,330.54,24.5],["LK1-12","Mặt tiền","5 × 21,2",103.6,329.22,24.5],["LK1-13","Mặt tiền","5 × 21,5",105.4,330.54,24.5],["LK1-15","Mặt tiền","5 × 22",108.3,330.54,24.5],["LK1-16","Mặt tiền","5 × 22",109.5,329.24,24.5],["LK1-24","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-26","Mặt tiền","5 × 22",110,329.24,24.5],["LK1-29","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-30","Mặt tiền","5 × 22",110,330.54,24.5],["LK1-31","Mặt tiền","5 × 22",112.1,329.24,24.5],["LK1-32","Mặt tiền · góc","9,46 × 22,9",216.6,645.96,25.5],["LK1-38","Công viên","5 × 18,5",92.5,330.54,18.6],["LK1-48","Công viên · góc","5 × 19,3",95.6,336.16,19],["LK1-53","Công viên","5 × 21,1",106.5,330.54,18.6],["LK1-54","Công viên","5 × 21,5",108.6,330.54,18.6],["LK1-55","Công viên","5 × 22",111.5,329.22,18.6],["LK1-56","Công viên","5 × 22,6",114.3,329.22,18.6],["LK1-58","Công viên","5 × 23,8",120.4,330.54,18.6],["LK1-59","Công viên · góc","7,77 × 24,4",189.6,537.9,19]].map(u=>{const l=Math.round(u[4]*u[5]*1e6);return {c:u[0],v:u[1],k:u[2],d:u[3],x:u[4],l,p:[l*.8,l*.94,l*.96]}});
+const vn=n=>n.toLocaleString('vi-VN');
+const ty=n=>(n/1e9).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' tỷ';
+const drawU=f=>{document.getElementById('units').innerHTML=units.filter(u=>f=="Tất cả"||(f=="Lô góc"?u.v.includes("góc"):u.v.startsWith(f))).map(u=>`<tr><td><b>${u.c}</b></td><td>${u.v}</td><td>${u.k}</td><td>${vn(u.d)}</td><td>${vn(u.x)}</td><td>${ty(u.l)}</td><td class="p">${ty(u.p[0])}</td><td>${ty(u.p[1])}</td><td>${ty(u.p[2])}</td><td><button class="pick" data-u="${u.c}">Tính dòng tiền</button></td></tr>`).join('')};
+const uf=document.getElementById('ufilter'),ucats=["Tất cả","Mặt tiền","Công viên","Lô góc"];
+uf.innerHTML=ucats.map((c,i)=>`<button type="button" aria-pressed="${i==0}">${c} ${c=="Tất cả"?units.length:units.filter(u=>c=="Lô góc"?u.v.includes("góc"):u.v.startsWith(c)).length}</button>`).join('');
+uf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;uf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawU(ucats[[...uf.children].indexOf(b)])});
+drawU("Tất cả");
+const cu=document.getElementById('c-unit'),cp=document.getElementById('c-pay');
+cu.innerHTML=units.map(u=>`<option>${u.c}</option>`).join('');cu.value="LK1-55";
+const tr=n=>Math.round(n/1e6).toLocaleString('vi-VN')+' triệu';
+const calc=()=>{const u=units.find(x=>x.c==cu.value),m=+cp.value,P=u.p[m];let rows;
+ if(m==0)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 50%: "+tr(P*.5)],["Trong 180 ngày, nhận nhà","thêm 45%: "+tr(P*.45)],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
+ else if(m==1)rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Mỗi tháng, 35 tháng","2%/tháng: "+tr(P*.02)],["Từ tháng 13","thuê nhà 0 đồng để dùng, kinh doanh"],["Tháng 36, nhận bàn giao","lũy kế 95%"],["Khi có thông báo nhận sổ","5% còn lại: "+tr(P*.05)]];
+ else rows=[["Đặt cọc","50 triệu"],["Trong 7 ngày, ký HĐMB","đủ 25%: "+tr(P*.25)],["Trong 90 ngày, nhận nhà","khách thêm 5%: "+tr(P*.05)],["Ngân hàng giải ngân","70%: "+tr(P*.7)],["18 tháng đầu","lãi suất 0%, chưa trả gốc"]];
+ const own=m==2?P*.3:P;
+ document.getElementById('c-res').innerHTML=`<div class="ctop"><div><span>Giá sau chiết khấu</span><b>${ty(P)}</b></div><div><span>${m==2?'Vốn tự có 30%':'Tổng thanh toán'}</span><b>${ty(own)}</b></div><div><span>Tiết kiệm so với niêm yết</span><b>${tr(u.l-P)}</b></div></div><ul class="steps">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`};
+cu.onchange=calc;cp.onchange=calc;calc();
+const sel=document.getElementById('f-unit');
+sel.insertAdjacentHTML('beforeend',units.map(u=>`<option>${u.c}</option>`).join(''));
+document.getElementById('units').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;sel.value=b.dataset.u;cu.value=b.dataset.u;calc();document.getElementById('tinh-dong-tien').scrollIntoView()});
+
+const pays=[
+ {t:"Thanh toán nhanh",d:"−20%",s:[["Cọc","50 triệu"],["7 ngày","đủ 50%, ký HĐMB"],["180 ngày","đủ 95%, nhận nhà"],["Nhận sổ","100%"]]},
+ {t:"Giãn 36 tháng",d:"−6%",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Hằng tháng","2%/tháng"],["Tháng 13","thuê nhà 0 đồng để sử dụng"],["Tháng 36","đủ 95%, bàn giao"],["Nhận sổ","5% còn lại"]]},
+ {t:"Vay ngân hàng",d:"−4%",s:[["Cọc","50 triệu"],["7 ngày","đủ 25%, ký HĐMB"],["Ngân hàng","giải ngân 70%"],["Lãi suất","0% trong 18 tháng"],["Nợ gốc","ân hạn 18 tháng"]]}
+];
+document.getElementById('pays').innerHTML=pays.map(p=>`<div class="pay"><h3>${p.t}</h3><div class="big">${p.d}</div><ul class="steps">${p.s.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul></div>`).join('');
+
+const gal=[["pc-1-canal","Dãy nhà phố và phố đi bộ ven kênh"],["pc-4-corner","Góc ngã tư mặt đại lộ"],["parkview","Quảng trường ven kênh"],["pc-3-aerial","Toàn cảnh bên vòng xoay Hùng Vương"],["topview","Mặt bằng nhìn từ trên cao"],["pc-2","Phối cảnh dự án"],["fly-3","Ảnh thực tế: khu đất bên kênh và vòng xoay Hùng Vương (flycam 03/2025)"],["fly-1","Ảnh thực tế: trục Long Vân – Long Mỹ nhìn về phía tây (flycam 03/2025)"],["fly-2","Ảnh thực tế: toàn cảnh khu vực, xa xa là biển Quy Nhơn (flycam 03/2025)"]];
+const g=document.getElementById('gal');
+g.innerHTML=gal.map(([f,c])=>`<figure><img src="images/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+const step=d=>g.scrollBy({left:d*g.querySelector('figure').offsetWidth+d*14,behavior:'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+const faq=[
+ ["Solera Quy Nhơn nằm ở đâu?","Lô HH-02 thuộc khu đô thị Long Vân, phường Quy Nhơn Bắc, tỉnh Gia Lai, ngay vòng xoay Hùng Vương và trục Long Vân – Long Mỹ."],
+ ["Ai là chủ đầu tư?","Regal Group là chủ đầu tư, Đất Xanh Miền Trung phát triển và phân phối."],
+ ["Pháp lý dự án thế nào?","Đất ở đô thị, sở hữu lâu dài. Dự án đã có quy hoạch chi tiết 1/500, giấy phép xây dựng hạ tầng và thẩm duyệt PCCC hạ tầng. Mỗi căn được cấp sổ riêng."],
+ ["Giá bán khoảng bao nhiêu?","Theo bảng giá 19/10/2026, giá niêm yết từ 6,12 tỷ (dãy công viên) đến 16,47 tỷ (lô góc mặt tiền), gồm VAT. Thanh toán nhanh được chiết khấu 20%, giá chỉ từ 4,899 tỷ."],
+ ["Cần bao nhiêu tiền để bắt đầu?","Đặt cọc 50 triệu. Nếu vay ngân hàng, khách chuẩn bị 30% giá sau chiết khấu, ngân hàng giải ngân 70%, được hỗ trợ lãi 0% và ân hạn gốc 18 tháng. Với căn LK1-55, vốn tự có khoảng 1,76 tỷ."],
+ ["Khi nào nhận nhà, nhận sổ?","Dự kiến bàn giao nhà hoàn thiện mặt ngoài quý II/2027 và bàn giao sổ quý III/2027."],
+ ["Nhà bàn giao ở mức nào?","Bàn giao thô bên trong, được tặng 100% hoàn thiện mặt ngoài: sơn, nhôm kính, lan can, lam nhôm, cảnh quan sân vườn trước và sau nhà."],
+ ["Có thể xem nhà mẫu, xem dự án thực tế không?","Có. Để lại thông tin hoặc gọi hotline để đặt lịch xem dự án và được đón tại Quy Nhơn."]
+];
+document.getElementById('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+document.getElementById('lead').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=id=>document.getElementById(id).value.trim(),err=document.getElementById('f-err');
+ const phone=v('f-phone').replace(/[\s.]/g,'');
+ if(!v('f-name'))return err.textContent='Vui lòng nhập họ tên.';
+ if(!/^(\+84|0)\d{9,10}$/.test(phone))return err.textContent='Số điện thoại chưa đúng.';
+ if(!document.getElementById('f-ok').checked)return err.textContent='Vui lòng đánh dấu đồng ý để được liên hệ.';
+ err.textContent='';
+ try{fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).catch(()=>{})}catch(_){}
+ e.target.querySelector('button').style.display='none';
+ document.getElementById('f-done').style.display='block';
+});
+}
+</script>
+</body>
+</html>
