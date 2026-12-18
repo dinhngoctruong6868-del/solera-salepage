@@ -89,14 +89,24 @@ export function sfx(kind) {
 }
 
 /* ---------- câu thoại khi tông nhau ---------- */
-export const LINES = ["Gì vậy fen!", "Cố lên fen, sắp đi công tác Quy Nhơn rồi!", "Vì cái Tết có nhưng có thịt fen ơi!"];
-let viVoice;
-export function say(text, polite) {
+export const LINES = ["Gì vậy fen!", "Cố lên fen, sắp đi công tác Quy Nhơn rồi!", "Vì cái Tết có nhưng có thịt fen ơi!", "Đau quá Giám đốc ơi!"];
+let viVoices = null;
+function pickVoices() {
+  if (viVoices && viVoices.length) return viVoices;
+  viVoices = speechSynthesis.getVoices().filter((v) => /^vi/i.test(v.lang));
+  return viVoices;
+}
+// male = true: giọng nam. Máy có 2 giọng tiếng Việt trở lên thì dùng giọng khác nhau;
+// chỉ có 1 giọng (thường là giọng nữ) thì hạ cao độ để ra giọng nam.
+export function say(text, polite, male) {
   if (muted || !("speechSynthesis" in window)) return;
   if (polite && speechSynthesis.speaking) return; // câu của người khác: không cắt câu đang đọc
-  if (viVoice === undefined || viVoice === null) viVoice = speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang)) || null;
-  if (!viVoice) return; // máy không có giọng tiếng Việt thì chỉ hiện bong bóng chữ
+  const vs = pickVoices(); if (!vs.length) return; // máy không có giọng tiếng Việt thì chỉ hiện bong bóng chữ
+  const maleV = vs.find((v) => /namminh|\bnam\b|\bmale\b|\ban\b|hoang/i.test(v.name));
+  const femaleV = vs.find((v) => v !== maleV) || vs[0];
+  const v = male ? (maleV || femaleV) : femaleV;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.voice = viVoice; u.lang = viVoice.lang; u.rate = 1.15; u.pitch = 1.1; u.volume = 1;
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1.12; u.volume = 1;
+  u.pitch = male ? (maleV ? 0.9 : 0.35) : 1.15;
   speechSynthesis.speak(u);
 }

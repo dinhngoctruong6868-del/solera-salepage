@@ -176,8 +176,8 @@ function tickBubble(mesh) {
 // nói một câu: hiện bong bóng trên đầu mình, đọc to, và gửi cho mọi người cùng thấy
 function speak(idx) {
   if (!G) return;
-  G.sayIdx = idx; G.sayAt = Math.round(net.now());
-  showBubble(G.mesh, LINES[idx]); say(LINES[idx]); sendState();
+  G.sayIdx = idx; G.sayAt = Math.round(net.now()); G.sayM = (G.sayN = (G.sayN || 0) + 1) % 2; // nam nữ xen kẽ
+  showBubble(G.mesh, LINES[idx]); say(LINES[idx], false, G.sayM === 1); sendState();
 }
 
 /* ---- dựng thế giới theo seed của lượt chạy ---- */
@@ -309,7 +309,7 @@ function onState(id, st) {
   if (!o.mesh && R) { o.mesh = makeRunner(st.n, colorOf(st.n), false); R.scene.add(o.mesh); }
   if (st.sa && st.sa !== o.sayAt) {
     const fresh = net.now() - st.sa < 3000; o.sayAt = st.sa;
-    if (fresh && o.mesh && LINES[st.sy]) { showBubble(o.mesh, LINES[st.sy]); if (G && Math.abs((o.buf[o.buf.length - 1]?.z ?? -1e9) - G.z) < 30) say(LINES[st.sy], true); }
+    if (fresh && o.mesh && LINES[st.sy]) { showBubble(o.mesh, LINES[st.sy]); if (G && Math.abs((o.buf[o.buf.length - 1]?.z ?? -1e9) - G.z) < 30) say(LINES[st.sy], true, st.sm === 1); }
   }
   o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v, y: st.y || 0, fl: st.fl || 0 }); if (o.buf.length > 8) o.buf.shift();
   if (screen === "s-result") renderRaceTable();
@@ -340,7 +340,7 @@ async function startRace(r) {
 function sendState() {
   if (!G || !net) return;
   const s = G.state === "count" ? "run" : G.state;
-  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, sy: G.sayIdx || 0, sa: G.sayAt || 0, ok: G.answers.filter((a) => a.ok).length });
+  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, sy: G.sayIdx || 0, sa: G.sayAt || 0, sm: G.sayM || 0, ok: G.answers.filter((a) => a.ok).length });
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1500); }
 function flash(a = 0.7) { const f = $("flash"); f.style.transition = "none"; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = 0; }); }
@@ -393,7 +393,7 @@ function update(dt) {
       if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < 1.6 && Math.abs(o.z - G.z) < 0.5) {
         G.hitSet.add(o);
         if (G.jy > 0.85) { if (!G.cleared || G.cleared < G.t - 0.5) { toast("🦘 Nhảy qua rào!"); G.cleared = G.t; } }
-        else { G.stumble = 1.6; G.flip = 0.75; G.jy = 0; G.jv = 0; toast("🤸 Vấp rào, té lộn nhào!"); buzz(200); sfx("hit"); }
+        else { G.stumble = 1.6; G.flip = 0.75; G.jy = 0; G.jv = 0; toast("🤸 Vấp rào, té lộn nhào!"); buzz(200); sfx("hit"); speak(3); }
       }
     } else if (!G.hitSet.has(o) && !(o.type === "mud" && G.jy > 0.3) && Math.abs(o.x - G.x) < (o.type === "mud" ? 1.7 : 1.1) && Math.abs(o.z - G.z) < (o.type === "mud" ? 2.2 : 1.2)) {
       G.hitSet.add(o);
@@ -405,7 +405,7 @@ function update(dt) {
     const cz = carZ(c, raceT);
     if (Math.abs(cz - G.z) < 2.6 && Math.abs(c.x - G.x) < 1.45 && !G.hitSet.has(c)) {
       G.hitSet.add(c); G.stumble = 1.3; G.push = (G.x >= c.x ? 1 : -1) * 7; G.safe = G.t + 1.5;
-      toast(c.v < 0 ? "🚗 Bị xe ngược chiều tông! Ngã nhào" : "🚙 Đâm vào đuôi xe! Ngã nhào"); buzz(150); flash(0.3); sfx("hit");
+      toast(c.v < 0 ? "🚗 Bị xe ngược chiều tông! Ngã nhào" : "🚙 Đâm vào đuôi xe! Ngã nhào"); buzz(150); flash(0.3); sfx("hit"); speak(3);
       setTimeout(() => G && G.hitSet.delete(c), 3000);
     }
   }
