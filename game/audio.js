@@ -1,8 +1,9 @@
 // Âm thanh tự tổng hợp bằng Web Audio: nhạc nền hồi hộp (tự soạn), hiệu ứng, và giọng đọc tiếng Việt cho câu thoại.
 let ctx = null, master = null, musicGain = null, sfxGain = null, timer = 0, step = 0, nextT = 0;
-let tempo = 138, muted = localStorage.sg_mute === "1", playing = false;
+let tempo = 138, mode = "race", muted = localStorage.sg_mute === "1", playing = false;
 
 export const isMuted = () => muted;
+export const isRunning = () => !!ctx && ctx.state === "running";
 export function setMuted(m) {
   muted = m; localStorage.sg_mute = m ? "1" : "0";
   if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.05);
@@ -50,7 +51,29 @@ function noise(t, dur, vol, hp, dest) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + 0.02);
 }
+/* nhạc phòng chờ: Đô trưởng, vòng C – G – Am – F, nhịp nhảy vui tươi */
+const L_ROOTS = [48, 43, 45, 41];
+const L_CHORD = [[0, 4, 7], [0, 4, 7], [0, 3, 7], [0, 4, 7]];
+const L_LEAD = [
+  [76, null, 79, null, 84, null, 79, null, 76, null, 77, 79, null, null, 72, null],
+  [74, null, 79, null, 83, null, 79, null, 74, null, 76, 77, null, null, 71, null],
+  [72, null, 76, null, 81, null, 76, null, 72, null, 74, 76, null, 79, null, null],
+  [77, null, 76, null, 74, null, 72, null, 74, null, 76, null, 79, null, 81, null],
+];
+function scheduleLobby(i, t) {
+  const bar = Math.floor(i / 16) % 4, s = i % 16, root = L_ROOTS[bar];
+  if (s % 8 === 0) osc("sine", 120, t, 0.18, 0.55, musicGain, 50);
+  if (s % 8 === 4) noise(t, 0.08, 0.22, 3000, musicGain);
+  if (s % 4 === 2) noise(t, 0.03, 0.08, 8000, musicGain);
+  // bass nảy
+  if (s % 4 === 0) osc("triangle", NOTE(root - 12 + (s % 8 ? 7 : 0)), t, 0.2, 0.35, musicGain);
+  // hợp âm chặt nhẹ ở phách lẻ
+  if (s % 4 === 2) L_CHORD[bar].forEach((n) => osc("triangle", NOTE(root + 12 + n), t, 0.12, 0.05, musicGain));
+  // giai điệu kiểu đàn chuông
+  const n = L_LEAD[bar][s]; if (n) { osc("sine", NOTE(n), t, 0.3, 0.12, musicGain); osc("sine", NOTE(n + 12), t, 0.12, 0.03, musicGain); }
+}
 function scheduleStep(i, t) {
+  if (mode === "lobby") return scheduleLobby(i, t);
   const bar = Math.floor(i / 16) % 4, s = i % 16, root = ROOTS[bar];
   // trống: kick nhịp 1-3, snare 2-4, hi-hat móc kép, dồn trống cuối vòng
   if (s % 4 === 0) osc("sine", 150, t, 0.22, 0.9, musicGain, 40);
@@ -70,9 +93,15 @@ function tick() {
   while (nextT < ctx.currentTime + 0.15) { scheduleStep(step++, nextT); nextT += sp; }
   timer = setTimeout(tick, 40);
 }
-export function startMusic() { unlock(); if (!ctx || playing) return; playing = true; step = 0; nextT = ctx.currentTime + 0.08; tick(); }
+export function startMusic(m = "race") {
+  unlock(); if (!ctx) return;
+  if (playing && mode === m) return;
+  mode = m; tempo = m === "lobby" ? 112 : 138;
+  if (playing) { step = 0; return; } // đổi bài ngay ở nốt kế tiếp
+  playing = true; step = 0; nextT = ctx.currentTime + 0.08; tick();
+}
 export function stopMusic() { playing = false; clearTimeout(timer); }
-export function setIntensity(k) { tempo = 138 + Math.round(k * 26); } // về gần đích thì nhạc dồn nhanh hơn
+export function setIntensity(k) { if (mode === "race") tempo = 138 + Math.round(k * 26); } // về gần đích thì nhạc dồn nhanh hơn
 
 /* ---------- hiệu ứng ---------- */
 export function sfx(kind) {

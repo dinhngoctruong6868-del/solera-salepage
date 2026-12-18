@@ -1,7 +1,7 @@
 // Marathon Solera 3D: chạy chung theo lượt, đồng bộ qua Firebase Realtime Database.
 import * as THREE from "./vendor/three.module.min.js";
 import { createNet } from "./net.js";
-import { unlock, startMusic, stopMusic, setIntensity, sfx, say, LINES, isMuted, setMuted } from "./audio.js";
+import { unlock, startMusic, stopMusic, setIntensity, sfx, say, LINES, isMuted, setMuted, isRunning } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -71,6 +71,7 @@ function enterLobby() {
   readyFor = ""; show("s-lobby");
   $("me-nm").textContent = me.name; const a = $("me-av"); a.textContent = initials(me.name); a.style.background = colorOf(me.name);
   pushPresence("lobby"); renderLobby(); loadBoard();
+  startMusic("lobby"); syncSnd();
 }
 setInterval(() => { if (me.name && screen !== "s-login") pushPresence(); }, 20000);
 
@@ -332,7 +333,7 @@ async function startRace(r) {
   const startLane = (me.id.charCodeAt(0) + me.id.charCodeAt(1)) % 3;
   G = { race: r, z: 0, x: LANES[startLane], lane: startLane, t: 0, mesh, effects: [], stumble: 0, push: 0, gate: 0, qs: pickQuestions(r.seed), answers: [], state: "count", finishT: 0, jy: 0, jv: 0, flip: 0, bumpCd: {}, hitSet: new Set(), lastFrame: performance.now() };
   for (const id in others) if (others[id].race === r.id && !others[id].mesh) { others[id].mesh = makeRunner(others[id].name, colorOf(others[id].name), false); R.scene.add(others[id].mesh); }
-  readyFor = ""; pushPresence("run"); G.beep = 0; startMusic(); setIntensity(0); syncSnd();
+  readyFor = ""; pushPresence("run"); G.beep = 0; startMusic("race"); setIntensity(0); syncSnd();
   G.sendIv = setInterval(sendState, 1000 / SEND_HZ); sendState();
   $("qm").classList.remove("on"); $("wait").classList.remove("on"); hud();
   raf = requestAnimationFrame(loop);
@@ -353,11 +354,25 @@ addEventListener("keydown", (e) => { if (screen !== "game") return; if (e.key ==
 $("bl").addEventListener("pointerdown", (e) => { e.preventDefault(); move(-1); });
 $("br").addEventListener("pointerdown", (e) => { e.preventDefault(); move(1); });
 $("bj").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
-function syncSnd() { $("snd").textContent = isMuted() ? "🔇" : "🔊"; $("snd").setAttribute("aria-label", isMuted() ? "Bật tiếng" : "Tắt tiếng"); }
-$("snd").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); unlock(); setMuted(!isMuted()); syncSnd(); });
+function syncSnd() {
+  const m = isMuted(), on = isRunning();
+  $("snd").textContent = m ? "🔇" : "🔊"; $("snd").setAttribute("aria-label", m ? "Bật tiếng" : "Tắt tiếng");
+  const b = $("snd2"); b.textContent = m ? "🔇 Đang tắt tiếng" : on ? "🔊 Nhạc: bật" : "🔈 Chạm để bật nhạc"; b.classList.toggle("pulse", !m && !on);
+}
+function toggleSnd(e) {
+  e.preventDefault(); e.stopPropagation();
+  const wasOn = isRunning(); unlock();
+  if (!wasOn && isMuted()) setMuted(false); else if (wasOn) setMuted(!isMuted());
+  startMusic(screen === "game" ? "race" : "lobby");
+  setTimeout(syncSnd, 120); syncSnd();
+}
+$("snd").addEventListener("pointerdown", toggleSnd);
+$("snd2").addEventListener("pointerdown", toggleSnd);
 syncSnd();
-// mọi cú chạm trong game đều mở khoá âm thanh (Safari cần)
-$("game").addEventListener("pointerdown", () => unlock(), { capture: true });
+// trình duyệt chỉ cho phát tiếng sau cú chạm đầu tiên: chạm bất kỳ đâu là nhạc chạy
+const wake = () => { unlock(); startMusic(screen === "game" ? "race" : "lobby"); setTimeout(syncSnd, 120); };
+addEventListener("pointerdown", wake, { capture: true });
+addEventListener("keydown", wake, { capture: true });
 let sx = null;
 let sy = 0;
 $("stage").addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });

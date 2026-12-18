@@ -71,6 +71,9 @@ input[type=text]:focus{border-color:var(--gold)}
 .hud{position:absolute;left:0;right:0;top:0;padding:10px 10px calc(env(safe-area-inset-top)*0);display:flex;gap:6px;align-items:center;color:#fff;pointer-events:none;z-index:2}
 .hud .box{background:rgba(7,29,56,.72);backdrop-filter:blur(4px);border-radius:10px;padding:6px 8px;font-size:13px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .hud .grow{flex:1}
+.sndtop{position:absolute;right:12px;top:14px;z-index:2;border:1px solid rgba(233,195,154,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:18px;padding:6px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+.sndtop.pulse{animation:sndp 1.2s ease-in-out infinite}
+@keyframes sndp{50%{background:rgba(233,195,154,.45)}}
 .hud .snd{pointer-events:auto;border:0;color:#fff;font-size:16px;line-height:1;padding:6px 9px;cursor:pointer}
 .prog{position:absolute;left:12px;right:12px;top:52px;height:8px;border-radius:8px;background:rgba(255,255,255,.18);z-index:2;pointer-events:none}
 .prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--goldlt))}
@@ -180,6 +183,7 @@ input[type=text]:focus{border-color:var(--gold)}
 
 <section class="scr" id="s-lobby">
   <div class="top">
+    <button class="sndtop" id="snd2" type="button">🔈 Chạm để bật nhạc</button>
     <div class="brand">Phòng chờ</div>
     <h1>Marathon <em>Solera</em> 3D</h1>
     <div class="me" style="margin-top:8px"><span class="av" id="me-av"></span><span>Bạn chơi với tên <b id="me-nm"></b> · <a href="#" id="rename" style="color:var(--goldlt)">đổi tên</a></span></div>
