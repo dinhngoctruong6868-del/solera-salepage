@@ -68,9 +68,10 @@ input[type=text]:focus{border-color:var(--gold)}
 /* game */
 #game{background:#9cc7e6;position:relative;height:100dvh;overflow:hidden;touch-action:none}
 #cv{display:block;width:100%;height:100%}
-.hud{position:absolute;left:0;right:0;top:0;padding:10px 12px calc(env(safe-area-inset-top)*0);display:flex;gap:8px;align-items:center;color:#fff;pointer-events:none;z-index:2}
-.hud .box{background:rgba(7,29,56,.72);backdrop-filter:blur(4px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.hud{position:absolute;left:0;right:0;top:0;padding:10px 10px calc(env(safe-area-inset-top)*0);display:flex;gap:6px;align-items:center;color:#fff;pointer-events:none;z-index:2}
+.hud .box{background:rgba(7,29,56,.72);backdrop-filter:blur(4px);border-radius:10px;padding:6px 8px;font-size:13px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .hud .grow{flex:1}
+.hud .snd{pointer-events:auto;border:0;color:#fff;font-size:16px;line-height:1;padding:6px 9px;cursor:pointer}
 .prog{position:absolute;left:12px;right:12px;top:52px;height:8px;border-radius:8px;background:rgba(255,255,255,.18);z-index:2;pointer-events:none}
 .prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--goldlt))}
 .prog b{position:absolute;top:-3px;width:3px;height:14px;background:rgba(255,255,255,.55);border-radius:2px}
@@ -168,7 +169,7 @@ input[type=text]:focus{border-color:var(--gold)}
         <li><i>🟤</i><span>Vũng lầy: chạy chậm hẳn vài giây (nhảy qua được).</span></li>
         <li><i>🚧</i><span>Hàng rào: bấm NHẢY, vuốt lên hoặc phím cách để bật qua. Không nhảy là té lộn nhào.</span></li>
         <li><i>⚡</i><span>Tia sét: tăng tốc mạnh.</span></li>
-        <li><i>💥</i><span>Đâm vào người phía trước thì mình vấp; bị người sau tông thì bị đẩy dạt sang bên.</span></li>
+        <li><i>💥</i><span>Đâm vào người phía trước thì mình vấp; bị người sau tông thì bị đẩy dạt sang bên. Tông nhau là có thoại "Gì vậy fen!" hiện trên đầu. Có nhạc nền, bấm 🔊 để tắt tiếng.</span></li>
         <li><i>❓</i><span>10 trạm câu hỏi, mỗi câu 20 giây. Đúng: sét tăng tốc. Sai hoặc hết giờ: sa lầy.</span></li>
         <li><i>🏁</i><span>Xếp hạng theo thời gian về đích. Bảng tổng giữ thành tích tốt nhất của mỗi người.</span></li>
       </ul>
@@ -210,6 +211,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <div class="grow"></div>
     <div class="box" id="h-rank"></div>
     <div class="box" id="h-ok">✔ 0/10</div>
+    <button class="box snd" id="snd" type="button" aria-label="Tắt tiếng">🔊</button>
   </div>
   <div class="prog" id="prog"><i id="prog-i"></i></div>
   <div class="live" id="live"></div>

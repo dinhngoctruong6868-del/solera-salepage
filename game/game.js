@@ -1,6 +1,7 @@
 // Marathon Solera 3D: chạy chung theo lượt, đồng bộ qua Firebase Realtime Database.
 import * as THREE from "./vendor/three.module.min.js";
 import { createNet } from "./net.js";
+import { unlock, startMusic, stopMusic, setIntensity, sfx, say, LINES, isMuted, setMuted } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -58,7 +59,7 @@ $("f-login").addEventListener("submit", (e) => {
   e.preventDefault();
   const n = $("nm").value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
   if (n.length < 2) { $("login-err").textContent = "Nhập tên từ 2 ký tự."; return; }
-  me.name = n; LS.sg_name = n; $("login-err").textContent = "";
+  unlock(); me.name = n; LS.sg_name = n; $("login-err").textContent = "";
   enterLobby(); loadBoard({ action: "join", id: me.id, name: me.name });
 });
 $("rename").addEventListener("click", (e) => { e.preventDefault(); show("s-login"); $("nm").focus(); });
@@ -74,6 +75,7 @@ function enterLobby() {
 setInterval(() => { if (me.name && screen !== "s-login") pushPresence(); }, 20000);
 
 $("ready").addEventListener("click", async () => {
+  unlock();
   await bankReady;
   if (BANK.length < GATES) { alert("Chưa tải được bộ câu hỏi, vui lòng tải lại trang."); return; }
   $("ready").disabled = true;
@@ -145,6 +147,37 @@ function label(text, bg) {
   });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
   sp.scale.set(0.25, 0.055, 1); sp.center.set(0.5, 0); sp.renderOrder = 10; return sp;
+}
+
+// bong bóng thoại trên đầu, nằm ngay trên bảng tên
+function bubble(text) {
+  const words = text.split(" "), lines = [""];
+  for (const w of words) { const t = (lines[lines.length - 1] + " " + w).trim(); if (t.length > 22 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
+  const H = 60 + lines.length * 56;
+  const tex = canvasTex(560, H, (g, w, h) => {
+    g.fillStyle = "#fff"; g.strokeStyle = "#071d38"; g.lineWidth = 6;
+    g.beginPath(); g.roundRect(6, 6, w - 12, h - 34, 30); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(w / 2 - 18, h - 31); g.lineTo(w / 2, h - 6); g.lineTo(w / 2 + 18, h - 31); g.fill(); g.stroke();
+    g.fillRect(w / 2 - 15, h - 36, 30, 8);
+    g.fillStyle = "#071d38"; g.font = "800 46px 'Be Vietnam Pro',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    lines.forEach((l, i) => g.fillText(l, w / 2, 6 + (h - 34) / 2 + (i - (lines.length - 1) / 2) * 54, w - 40));
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  const sh = 0.28 * H / 560; sp.scale.set(0.28, sh, 1); sp.center.set(0.5, -(0.06 / sh)); sp.renderOrder = 11; return sp;
+}
+function showBubble(mesh, text, ms = 2800) {
+  if (!mesh) return;
+  if (mesh.userData.bub) { mesh.remove(mesh.userData.bub); mesh.userData.bub.material.map.dispose(); mesh.userData.bub.material.dispose(); }
+  const b = bubble(text); b.position.y = 2.45; mesh.add(b); mesh.userData.bub = b; mesh.userData.bubUntil = performance.now() + ms;
+}
+function tickBubble(mesh) {
+  const u = mesh?.userData; if (u?.bub && performance.now() > u.bubUntil) { mesh.remove(u.bub); u.bub.material.map.dispose(); u.bub.material.dispose(); u.bub = null; }
+}
+// nói một câu: hiện bong bóng trên đầu mình, đọc to, và gửi cho mọi người cùng thấy
+function speak(idx) {
+  if (!G) return;
+  G.sayIdx = idx; G.sayAt = Math.round(net.now());
+  showBubble(G.mesh, LINES[idx]); say(LINES[idx]); sendState();
 }
 
 /* ---- dựng thế giới theo seed của lượt chạy ---- */
@@ -263,7 +296,7 @@ function animateRunner(g, speed, dt, down) {
 /* =================== LƯỢT CHẠY =================== */
 let G = null, raf = 0;
 const others = {}; // id -> {name, buf:[{t,x,z,s}], mesh, last}
-function stopRace() { cancelAnimationFrame(raf); raf = 0; if (G) { clearInterval(G.sendIv); clearInterval(G.qIv); } G = null; myRace = null; $("qm").classList.remove("on"); for (const id in others) removeOther(id); }
+function stopRace() { stopMusic(); cancelAnimationFrame(raf); raf = 0; if (G) { clearInterval(G.sendIv); clearInterval(G.qIv); } G = null; myRace = null; $("qm").classList.remove("on"); for (const id in others) removeOther(id); }
 function removeOther(id) { const o = others[id]; if (o?.mesh) R.scene.remove(o.mesh); delete others[id]; }
 
 function onState(id, st) {
@@ -273,8 +306,12 @@ function onState(id, st) {
   let o = others[id];
   if (!o || o.race !== st.r) { if (o) removeOther(id); o = others[id] = { name: st.n, buf: [], mesh: null, race: st.r }; }
   o.name = st.n; o.fin = st.ft; o.stat = st.s; o.ok = st.ok;
-  o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v, y: st.y || 0, fl: st.fl || 0 }); if (o.buf.length > 8) o.buf.shift();
   if (!o.mesh && R) { o.mesh = makeRunner(st.n, colorOf(st.n), false); R.scene.add(o.mesh); }
+  if (st.sa && st.sa !== o.sayAt) {
+    const fresh = net.now() - st.sa < 3000; o.sayAt = st.sa;
+    if (fresh && o.mesh && LINES[st.sy]) { showBubble(o.mesh, LINES[st.sy]); if (G && Math.abs((o.buf[o.buf.length - 1]?.z ?? -1e9) - G.z) < 30) say(LINES[st.sy], true); }
+  }
+  o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v, y: st.y || 0, fl: st.fl || 0 }); if (o.buf.length > 8) o.buf.shift();
   if (screen === "s-result") renderRaceTable();
 }
 function sampleOther(o, t) {
@@ -295,7 +332,7 @@ async function startRace(r) {
   const startLane = (me.id.charCodeAt(0) + me.id.charCodeAt(1)) % 3;
   G = { race: r, z: 0, x: LANES[startLane], lane: startLane, t: 0, mesh, effects: [], stumble: 0, push: 0, gate: 0, qs: pickQuestions(r.seed), answers: [], state: "count", finishT: 0, jy: 0, jv: 0, flip: 0, bumpCd: {}, hitSet: new Set(), lastFrame: performance.now() };
   for (const id in others) if (others[id].race === r.id && !others[id].mesh) { others[id].mesh = makeRunner(others[id].name, colorOf(others[id].name), false); R.scene.add(others[id].mesh); }
-  readyFor = ""; pushPresence("run");
+  readyFor = ""; pushPresence("run"); G.beep = 0; startMusic(); setIntensity(0); syncSnd();
   G.sendIv = setInterval(sendState, 1000 / SEND_HZ); sendState();
   $("qm").classList.remove("on"); $("wait").classList.remove("on"); hud();
   raf = requestAnimationFrame(loop);
@@ -303,19 +340,24 @@ async function startRace(r) {
 function sendState() {
   if (!G || !net) return;
   const s = G.state === "count" ? "run" : G.state;
-  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, ok: G.answers.filter((a) => a.ok).length });
+  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, sy: G.sayIdx || 0, sa: G.sayAt || 0, ok: G.answers.filter((a) => a.ok).length });
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1500); }
 function flash(a = 0.7) { const f = $("flash"); f.style.transition = "none"; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = 0; }); }
 function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 function addEffect(kind, mul, dur) { G.effects = G.effects.filter((e) => e.kind !== kind); G.effects.push({ kind, mul, until: G.t + dur }); }
 function curSpeed() { if (!G || G.state !== "run") return 0; let m = 1; for (const e of G.effects) m *= e.mul; if (G.stumble > 0) m *= 0.2; return BASE * m; }
-function jump() { if (!G || G.state !== "run" || G.jy > 0 || G.stumble > 0) return; G.jv = 8.2; G.jy = 0.001; }
+function jump() { if (!G || G.state !== "run" || G.jy > 0 || G.stumble > 0) return; G.jv = 8.2; G.jy = 0.001; sfx("jump"); }
 function move(d) { if (!G || G.state !== "run") return; G.lane = Math.max(0, Math.min(2, G.lane + d)); }
 addEventListener("keydown", (e) => { if (screen !== "game") return; if (e.key === "ArrowUp" || e.key === " " || e.key === "w") { jump(); e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "a") { move(-1); e.preventDefault(); } if (e.key === "ArrowRight" || e.key === "d") { move(1); e.preventDefault(); } });
 $("bl").addEventListener("pointerdown", (e) => { e.preventDefault(); move(-1); });
 $("br").addEventListener("pointerdown", (e) => { e.preventDefault(); move(1); });
 $("bj").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
+function syncSnd() { $("snd").textContent = isMuted() ? "🔇" : "🔊"; $("snd").setAttribute("aria-label", isMuted() ? "Bật tiếng" : "Tắt tiếng"); }
+$("snd").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); unlock(); setMuted(!isMuted()); syncSnd(); });
+syncSnd();
+// mọi cú chạm trong game đều mở khoá âm thanh (Safari cần)
+$("game").addEventListener("pointerdown", () => unlock(), { capture: true });
 let sx = null;
 let sy = 0;
 $("stage").addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
@@ -329,7 +371,8 @@ function loop(now) {
   if (G.state === "count") {
     const left = (G.race.at - srv) / 1000;
     $("count").textContent = left > 0 ? Math.ceil(left) : "";
-    if (left <= 0) { G.state = "run"; $("count").textContent = "CHẠY!"; setTimeout(() => { if ($("count").textContent === "CHẠY!") $("count").textContent = ""; }, 700); }
+    if (left > 0 && Math.ceil(left) !== G.beep) { G.beep = Math.ceil(left); sfx("beep"); }
+    if (left <= 0) { G.state = "run"; sfx("go"); $("count").textContent = "CHẠY!"; setTimeout(() => { if ($("count").textContent === "CHẠY!") $("count").textContent = ""; }, 700); }
   } else if (G.state === "run") { for (let left = dt; left > 0; left -= 0.04) update(Math.min(0.04, left)); hud(); }
   render(dt, srv);
 }
@@ -350,19 +393,19 @@ function update(dt) {
       if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < 1.6 && Math.abs(o.z - G.z) < 0.5) {
         G.hitSet.add(o);
         if (G.jy > 0.85) { if (!G.cleared || G.cleared < G.t - 0.5) { toast("🦘 Nhảy qua rào!"); G.cleared = G.t; } }
-        else { G.stumble = 1.6; G.flip = 0.75; G.jy = 0; G.jv = 0; toast("🤸 Vấp rào, té lộn nhào!"); buzz(200); }
+        else { G.stumble = 1.6; G.flip = 0.75; G.jy = 0; G.jv = 0; toast("🤸 Vấp rào, té lộn nhào!"); buzz(200); sfx("hit"); }
       }
     } else if (!G.hitSet.has(o) && !(o.type === "mud" && G.jy > 0.3) && Math.abs(o.x - G.x) < (o.type === "mud" ? 1.7 : 1.1) && Math.abs(o.z - G.z) < (o.type === "mud" ? 2.2 : 1.2)) {
       G.hitSet.add(o);
-      if (o.type === "mud") { addEffect("mud", 0.42, 2.2); toast("🟤 Sa lầy!"); buzz(60); }
-      else { addEffect("boost", 1.8, 3); flash(0.8); toast("⚡ Sét tăng tốc!"); o.mesh.visible = false; }
+      if (o.type === "mud") { addEffect("mud", 0.42, 2.2); toast("🟤 Sa lầy!"); buzz(60); sfx("mud"); }
+      else { addEffect("boost", 1.8, 3); flash(0.8); toast("⚡ Sét tăng tốc!"); o.mesh.visible = false; sfx("zap"); }
     }
   }
   if (!(G.safe > G.t)) for (const c of R.world.cars) {
     const cz = carZ(c, raceT);
     if (Math.abs(cz - G.z) < 2.6 && Math.abs(c.x - G.x) < 1.45 && !G.hitSet.has(c)) {
       G.hitSet.add(c); G.stumble = 1.3; G.push = (G.x >= c.x ? 1 : -1) * 7; G.safe = G.t + 1.5;
-      toast(c.v < 0 ? "🚗 Bị xe ngược chiều tông! Ngã nhào" : "🚙 Đâm vào đuôi xe! Ngã nhào"); buzz(150); flash(0.3);
+      toast(c.v < 0 ? "🚗 Bị xe ngược chiều tông! Ngã nhào" : "🚙 Đâm vào đuôi xe! Ngã nhào"); buzz(150); flash(0.3); sfx("hit");
       setTimeout(() => G && G.hitSet.delete(c), 3000);
     }
   }
@@ -374,8 +417,8 @@ function update(dt) {
     const dz = p.z - G.z, dx = p.x - G.x;
     if (Math.abs(dz) < 0.9 && Math.abs(dx) < 0.85 && (G.bumpCd[id] || 0) < G.t) {
       G.bumpCd[id] = G.t + 1.5;
-      if (dz > 0 && v > (p.v || 0) * 0.9) { G.stumble = 0.7; G.push = -Math.sign(dx || 1) * 4; toast("💥 Tông vào " + o.name + "!"); buzz(90); }
-      else { addEffect("mud", 0.7, 0.6); G.push = -Math.sign(dx || 1) * 7; toast("💥 " + o.name + " tông bạn!"); buzz(60); }
+      if (dz > 0 && v > (p.v || 0) * 0.9) { G.stumble = 0.7; G.push = -Math.sign(dx || 1) * 4; toast("💥 Tông vào " + o.name + "!"); buzz(90); sfx("hit"); speak(1 + Math.floor(Math.random() * 2)); }
+      else { addEffect("mud", 0.7, 0.6); G.push = -Math.sign(dx || 1) * 7; toast("💥 " + o.name + " tông bạn!"); buzz(60); sfx("hit"); speak(0); }
     }
   }
   // trạm câu hỏi
@@ -397,9 +440,10 @@ function render(dt, srv) {
   if (G.state === "run" && Math.random() < dt * 0.06) flash(0.35);
   const sp = curSpeed();
   G.mesh.position.x = G.x; G.mesh.position.z = G.z; animateRunner(G.mesh, G.jy > 0 ? 3 : sp, dt, G.stumble > 0 && !G.flip); G.mesh.position.y += G.jy; G.mesh.rotation.x = G.flip > 0 ? (1 - G.flip / 0.75) * Math.PI * 2 : 0; if (G.flip > 0) G.mesh.position.y += Math.sin((1 - G.flip / 0.75) * Math.PI) * 1.2;
+  tickBubble(G.mesh);
   const t = srv - 180;
   for (const id in others) {
-    const o = others[id]; if (!o.mesh) continue;
+    const o = others[id]; if (!o.mesh) continue; tickBubble(o.mesh);
     if (o.race !== G.race.id) { o.mesh.visible = false; continue; }
     const p = sampleOther(o, t); if (!p) continue;
     o.mesh.visible = Math.abs(p.z - G.z) < 160;
@@ -419,6 +463,7 @@ function hud() {
   $("h-dist").textContent = Math.min(RACE, Math.round(G.z)) + "/" + RACE + " m";
   $("h-ok").textContent = "✔ " + G.answers.filter((a) => a.ok).length + "/" + GATES;
   $("prog-i").style.width = Math.min(100, (G.z / RACE) * 100) + "%";
+  setIntensity(Math.min(1, G.z / RACE));
 }
 let liveT = 0;
 function raceRows() {
@@ -462,19 +507,19 @@ function ask() {
     $("q-o").querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === q.ans) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
     $("q-ex").innerHTML = `<div class="v ${ok ? "ok" : "no"}">${ok ? "Chính xác! ⚡ Sét tăng tốc 4 giây" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "🟤 Sa lầy 3 giây"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;
     $("q-ex").classList.add("on"); $("q-go").classList.add("on");
-    G.pending = ok ? ["boost", 1.7, 4] : ["mud", 0.42, 3];
+    G.pending = ok ? ["boost", 1.7, 4] : ["mud", 0.42, 3]; sfx(ok ? "ok" : "bad");
     hud();
   };
   const tick = () => { const left = T - (performance.now() - start) / 1000; $("q-tm").style.width = Math.max(0, (left / T) * 100) + "%"; if (left <= 0 && !answered) choose(-1); };
   clearInterval(G.qIv); G.qIv = setInterval(tick, 100); tick();
   $("q-o").onclick = (e) => { const b = e.target.closest("button"); if (b) choose(+b.dataset.i); };
-  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; addEffect(...G.pending); if (G.pending[0] === "boost") flash(0.8); sendState(); };
+  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; addEffect(...G.pending); if (G.pending[0] === "boost") { flash(0.8); sfx("zap"); } sendState(); };
 }
 
 /* ---- về đích ---- */
 let lastRaceId = "";
 async function finish() {
-  G.state = "f"; G.finishT = G.t; G.z = RACE; sendState();
+  G.state = "f"; G.finishT = G.t; G.z = RACE; sendState(); stopMusic(); sfx("win");
   lastRaceId = G.race.id;
   const correct = G.answers.filter((a) => a.ok).length, res = { time: +G.t.toFixed(1), correct, total: GATES };
   $("r-time").textContent = fmt(res.time); $("r-ok").textContent = correct + "/" + GATES;
