@@ -134,14 +134,17 @@ function canvasTex(w, h, draw, repeat) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
   return t;
 }
-function label(text, color) {
-  const tex = canvasTex(256, 64, (g, w, h) => {
-    g.font = "700 30px 'Be Vietnam Pro',sans-serif"; const tw = Math.min(w - 8, g.measureText(text).width + 28);
-    g.fillStyle = "rgba(7,29,56,.78)"; g.beginPath(); g.roundRect((w - tw) / 2, 8, tw, 46, 23); g.fill();
-    g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, 32, w - 30);
+function label(text, bg) {
+  // bảng tên luôn đọc được: kích thước cố định trên màn hình, không bị nhỏ đi khi ở xa
+  const tex = canvasTex(512, 112, (g, w, h) => {
+    g.font = "800 54px 'Be Vietnam Pro',sans-serif"; const tw = Math.min(w - 8, g.measureText(text).width + 52);
+    g.fillStyle = bg; g.beginPath(); g.roundRect((w - tw) / 2, 10, tw, 78, 39); g.fill();
+    g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke();
+    g.beginPath(); g.moveTo(w / 2 - 14, 86); g.lineTo(w / 2 + 14, 86); g.lineTo(w / 2, 106); g.closePath(); g.fillStyle = bg; g.fill();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, 50, w - 60);
   });
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  sp.scale.set(2.6, 0.65, 1); sp.renderOrder = 10; return sp;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  sp.scale.set(0.25, 0.055, 1); sp.center.set(0.5, 0); sp.renderOrder = 10; return sp;
 }
 
 /* ---- dựng thế giới theo seed của lượt chạy ---- */
@@ -244,8 +247,8 @@ function makeRunner(name, color, mine) {
   const limb = (w, h, mat, x, y) => { const pivot = new THREE.Group(); pivot.position.set(x, y, 0); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.y = -h / 2; pivot.add(m); g.add(pivot); return pivot; };
   const legL = limb(0.22, 0.95, dark, -0.17, 0.95), legR = limb(0.22, 0.95, dark, 0.17, 0.95), armL = limb(0.16, 0.7, shirt, -0.42, 1.7), armR = limb(0.16, 0.7, shirt, 0.42, 1.7);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.25 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; g.add(shadow);
-  if (!mine) { const l = label(name, "#fff"); l.position.y = 2.75; g.add(l); }
-  else { const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 24), new THREE.MeshBasicMaterial({ color: "#e9c39a" })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring); }
+  const l = label(mine ? "Bạn · " + name : name, color); l.position.y = 2.45; g.add(l);
+  if (mine) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 24), new THREE.MeshBasicMaterial({ color: "#e9c39a" })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring); }
   g.userData = { legL, legR, armL, armR, torso, phase: 0 };
   return g;
 }
