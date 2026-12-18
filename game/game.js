@@ -186,10 +186,10 @@ function buildWorld(seed) {
   // biển chào xuất phát + cổng trạm + đích
   const arch = (z, text, color) => {
     const g = new THREE.Group();
-    for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 0.5), M("#0b2a4f")); p.position.set(s * (ROAD_HALF + 0.3), 3, 0); g.add(p); }
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8, 0.5), M("#0b2a4f")); p.position.set(s * (ROAD_HALF + 0.3), 4, 0); g.add(p); }
     const tex = canvasTex(512, 80, (c, w, h) => { c.fillStyle = color; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = "800 44px 'Be Vietnam Pro',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, w / 2, h / 2 + 2, w - 20); });
     const b = new THREE.Mesh(new THREE.BoxGeometry(ROAD_HALF * 2 + 1, 1.3, 0.3), [M(color), M(color), M(color), M(color), new THREE.MeshLambertMaterial({ map: tex }), new THREE.MeshLambertMaterial({ map: tex })]);
-    b.position.y = 6; g.add(b); g.position.z = z; group.add(g);
+    b.position.y = 7.6; g.add(b); g.position.z = z; group.add(g);
   };
   arch(0, "XUẤT PHÁT · SOLERA QUY NHƠN", "#0b2a4f");
   for (let i = 1; i <= GATES; i++) arch(i * GATE_GAP, "TRẠM " + i + " · CÂU HỎI", "#c4874c");
@@ -202,10 +202,14 @@ function buildWorld(seed) {
   const mudGeo = new THREE.CylinderGeometry(1, 1, 0.08, 18), mudMat = M("#6b4a2b"), mudMat2 = M("#7f5a36");
   const boltShape = new THREE.Shape(); [[0.2, 1], [-0.5, -0.1], [-0.05, -0.1], [-0.25, -1], [0.5, 0.2], [0.05, 0.2]].forEach(([x, y], i) => (i ? boltShape.lineTo(x, y) : boltShape.moveTo(x, y)));
   const boltGeo = new THREE.ExtrudeGeometry(boltShape, { depth: 0.18, bevelEnabled: false }), boltMat = new THREE.MeshLambertMaterial({ color: "#ffd54a", emissive: "#d99a00" });
+  // mẫu hàng rào trắng đỏ cao khoảng 0,9 m
+  const fence = new THREE.Group(), red = M("#c0473a"), white = M("#f4f4f4");
+  for (const px of [-1.45, 1.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), white); p.position.set(px, 0.5, 0); fence.add(p); const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.7), white); foot.position.set(px, 0.04, 0); fence.add(foot); }
+  for (const [py, mat] of [[0.88, red], [0.55, white]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.2, 0.08), mat); b.position.set(0, py, 0); fence.add(b); }
   for (let z = 45; z < RACE - 20;) {
     z += 13 + r() * 15; if (nearGate(z)) continue;
     const t = r(), lanes = shuffleR([0, 1, 2], r);
-    if (t < 0.38) { // ô tô cắt ngang qua đường ở giao lộ
+    if (t < 0.3) { // ô tô cắt ngang qua đường ở giao lộ
       const g = new THREE.Group(), col = carCols[(r() * carCols.length) | 0];
       const body = new THREE.Mesh(carGeo, M(col)); body.position.y = 0.75; g.add(body);
       const cab = new THREE.Mesh(cabGeo, M("#1d2733")); cab.position.set(0, 1.55, -0.2); g.add(cab);
@@ -215,10 +219,13 @@ function buildWorld(seed) {
       const zebra = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF * 2, 3.2), new THREE.MeshLambertMaterial({ map: canvasTex(128, 32, (c, w, h) => { c.fillStyle = "#4a525d"; c.fillRect(0, 0, w, h); c.fillStyle = "#eee"; for (let x = 4; x < w; x += 14) c.fillRect(x, 3, 7, h - 6); }) }));
       zebra.rotation.x = -Math.PI / 2; zebra.position.set(0, 0.01, z); group.add(zebra);
       obs.push({ type: "car", z, mesh: g, dir, speed: 7 + r() * 6, phase: r() * 40, x: 0 });
-    } else if (t < 0.78) {
+    } else if (t < 0.58) {
       const x = LANES[lanes[0]], g = new THREE.Group(), a = new THREE.Mesh(mudGeo, mudMat); a.scale.set(1.6, 1, 2.3); g.add(a); const b = new THREE.Mesh(mudGeo, mudMat2); b.scale.set(0.8, 1.4, 1); b.position.set(-0.4, 0.02, -0.4); g.add(b);
       g.position.set(x, 0.03, z); group.add(g); obs.push({ type: "mud", z, x, mesh: g });
       if (r() < 0.4) { const x2 = LANES[lanes[1]], g2 = g.clone(); g2.position.x = x2; group.add(g2); obs.push({ type: "mud", z: z + 2, x: x2, mesh: g2 }); }
+    } else if (t < 0.9) { // hàng rào: phải nhảy qua
+      const n = r() < 0.35 ? 3 : r() < 0.6 ? 2 : 1, cover = lanes.slice(0, n).sort();
+      for (const li of cover) { const f = fence.clone(); f.position.set(LANES[li], 0, z); group.add(f); obs.push({ type: "fence", z, x: LANES[li], mesh: f }); }
     }
     if (r() < 0.22) { const x = LANES[lanes[2]], m = new THREE.Mesh(boltGeo, boltMat); m.position.set(x, 1.3, z + 4); m.scale.setScalar(1.1); group.add(m); obs.push({ type: "bolt", z: z + 4, x, mesh: m }); }
   }
@@ -261,7 +268,7 @@ function onState(id, st) {
   let o = others[id];
   if (!o || o.race !== st.r) { if (o) removeOther(id); o = others[id] = { name: st.n, buf: [], mesh: null, race: st.r }; }
   o.name = st.n; o.fin = st.ft; o.stat = st.s; o.ok = st.ok;
-  o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v }); if (o.buf.length > 8) o.buf.shift();
+  o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v, y: st.y || 0, fl: st.fl || 0 }); if (o.buf.length > 8) o.buf.shift();
   if (!o.mesh && R) { o.mesh = makeRunner(st.n, colorOf(st.n), false); R.scene.add(o.mesh); }
   if (screen === "s-result") renderRaceTable();
 }
@@ -270,7 +277,7 @@ function sampleOther(o, t) {
   if (t <= b[0].t) return b[0];
   for (let i = b.length - 1; i > 0; i--) if (b[i - 1].t <= t) {
     const a = b[i - 1], c = b[i]; if (t >= c.t) { const e = Math.min(0.5, (t - c.t) / 1000); return { ...c, z: c.s === "run" ? c.z + (c.v || 0) * e : c.z }; }
-    const k = (t - a.t) / (c.t - a.t || 1); return { t, x: a.x + (c.x - a.x) * k, z: a.z + (c.z - a.z) * k, s: c.s, v: c.v };
+    const k = (t - a.t) / (c.t - a.t || 1); return { t, x: a.x + (c.x - a.x) * k, z: a.z + (c.z - a.z) * k, y: (a.y || 0) + ((c.y || 0) - (a.y || 0)) * k, s: c.s, v: c.v, fl: c.fl };
   }
   return b[b.length - 1];
 }
@@ -281,7 +288,7 @@ async function startRace(r) {
   initThree(); show("game"); R.resize(); buildWorld(r.seed);
   const mesh = makeRunner(me.name, colorOf(me.name), true); R.scene.add(mesh);
   const startLane = (me.id.charCodeAt(0) + me.id.charCodeAt(1)) % 3;
-  G = { race: r, z: 0, x: LANES[startLane], lane: startLane, t: 0, mesh, effects: [], stumble: 0, push: 0, gate: 0, qs: pickQuestions(r.seed), answers: [], state: "count", finishT: 0, bumpCd: {}, hitSet: new Set(), lastFrame: performance.now() };
+  G = { race: r, z: 0, x: LANES[startLane], lane: startLane, t: 0, mesh, effects: [], stumble: 0, push: 0, gate: 0, qs: pickQuestions(r.seed), answers: [], state: "count", finishT: 0, jy: 0, jv: 0, flip: 0, bumpCd: {}, hitSet: new Set(), lastFrame: performance.now() };
   for (const id in others) if (others[id].race === r.id && !others[id].mesh) { others[id].mesh = makeRunner(others[id].name, colorOf(others[id].name), false); R.scene.add(others[id].mesh); }
   readyFor = ""; pushPresence("run");
   G.sendIv = setInterval(sendState, 1000 / SEND_HZ); sendState();
@@ -291,20 +298,23 @@ async function startRace(r) {
 function sendState() {
   if (!G || !net) return;
   const s = G.state === "count" ? "run" : G.state;
-  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, ok: G.answers.filter((a) => a.ok).length });
+  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, ok: G.answers.filter((a) => a.ok).length });
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1500); }
 function flash(a = 0.7) { const f = $("flash"); f.style.transition = "none"; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = 0; }); }
 function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 function addEffect(kind, mul, dur) { G.effects = G.effects.filter((e) => e.kind !== kind); G.effects.push({ kind, mul, until: G.t + dur }); }
 function curSpeed() { if (!G || G.state !== "run") return 0; let m = 1; for (const e of G.effects) m *= e.mul; if (G.stumble > 0) m *= 0.2; return BASE * m; }
+function jump() { if (!G || G.state !== "run" || G.jy > 0 || G.stumble > 0) return; G.jv = 8.2; G.jy = 0.001; }
 function move(d) { if (!G || G.state !== "run") return; G.lane = Math.max(0, Math.min(2, G.lane + d)); }
-addEventListener("keydown", (e) => { if (screen !== "game") return; if (e.key === "ArrowLeft" || e.key === "a") { move(-1); e.preventDefault(); } if (e.key === "ArrowRight" || e.key === "d") { move(1); e.preventDefault(); } });
+addEventListener("keydown", (e) => { if (screen !== "game") return; if (e.key === "ArrowUp" || e.key === " " || e.key === "w") { jump(); e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "a") { move(-1); e.preventDefault(); } if (e.key === "ArrowRight" || e.key === "d") { move(1); e.preventDefault(); } });
 $("bl").addEventListener("pointerdown", (e) => { e.preventDefault(); move(-1); });
 $("br").addEventListener("pointerdown", (e) => { e.preventDefault(); move(1); });
+$("bj").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
 let sx = null;
-$("stage").addEventListener("pointerdown", (e) => (sx = e.clientX));
-$("stage").addEventListener("pointerup", (e) => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 30) move(dx > 0 ? 1 : -1); else move(e.clientX < innerWidth / 2 ? -1 : 1); sx = null; });
+let sy = 0;
+$("stage").addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+$("stage").addEventListener("pointerup", (e) => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (dy < -30 && Math.abs(dy) > Math.abs(dx)) jump(); else if (Math.abs(dx) > 30) move(dx > 0 ? 1 : -1); else move(e.clientX < innerWidth / 2 ? -1 : 1); sx = null; });
 
 function loop(now) {
   raf = requestAnimationFrame(loop);
@@ -323,6 +333,8 @@ function update(dt) {
   G.effects = G.effects.filter((e) => e.until > G.t);
   if (G.stumble > 0) G.stumble -= dt;
   const v = curSpeed(); G.z += v * dt;
+  if (G.jy > 0 || G.jv > 0) { G.jv -= 24 * dt; G.jy = Math.max(0, G.jy + G.jv * dt); if (G.jy === 0) G.jv = 0; }
+  if (G.flip > 0) G.flip = Math.max(0, G.flip - dt);
   // đổi làn mượt; bị đẩy thì dạt ngang
   G.x += (LANES[G.lane] - G.x) * Math.min(1, dt * 9) + G.push * dt; G.push *= Math.pow(0.02, dt);
   G.x = Math.max(-ROAD_HALF + 0.6, Math.min(ROAD_HALF - 0.6, G.x));
@@ -332,7 +344,13 @@ function update(dt) {
     if (o.type === "car") {
       const cx = carX(o, raceT);
       if (Math.abs(cx - G.x) < 2.2 && Math.abs(o.z - G.z) < 1.3 && !G.hitSet.has(o)) { G.hitSet.add(o); G.stumble = 1.2; G.push = Math.sign(G.x - cx || 1) * 6; toast("🚗 Bị xe tông! Ngã nhào"); buzz(150); flash(0.3); setTimeout(() => G && G.hitSet.delete(o), 2500); }
-    } else if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < (o.type === "mud" ? 1.7 : 1.1) && Math.abs(o.z - G.z) < (o.type === "mud" ? 2.2 : 1.2)) {
+    } else if (o.type === "fence") {
+      if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < 1.6 && Math.abs(o.z - G.z) < 0.5) {
+        G.hitSet.add(o);
+        if (G.jy > 0.85) { if (!G.cleared || G.cleared < G.t - 0.5) { toast("🦘 Nhảy qua rào!"); G.cleared = G.t; } }
+        else { G.stumble = 1.6; G.flip = 0.75; G.jy = 0; G.jv = 0; toast("🤸 Vấp rào, té lộn nhào!"); buzz(200); }
+      }
+    } else if (!G.hitSet.has(o) && !(o.type === "mud" && G.jy > 0.3) && Math.abs(o.x - G.x) < (o.type === "mud" ? 1.7 : 1.1) && Math.abs(o.z - G.z) < (o.type === "mud" ? 2.2 : 1.2)) {
       G.hitSet.add(o);
       if (o.type === "mud") { addEffect("mud", 0.42, 2.2); toast("🟤 Sa lầy!"); buzz(60); }
       else { addEffect("boost", 1.8, 3); flash(0.8); toast("⚡ Sét tăng tốc!"); o.mesh.visible = false; }
@@ -368,7 +386,7 @@ function render(dt, srv) {
   // sấm sét ngẫu nhiên trên trời khi gần tia sét
   if (G.state === "run" && Math.random() < dt * 0.06) flash(0.35);
   const sp = curSpeed();
-  G.mesh.position.x = G.x; G.mesh.position.z = G.z; animateRunner(G.mesh, sp, dt, G.stumble > 0);
+  G.mesh.position.x = G.x; G.mesh.position.z = G.z; animateRunner(G.mesh, G.jy > 0 ? 3 : sp, dt, G.stumble > 0 && !G.flip); G.mesh.position.y += G.jy; G.mesh.rotation.x = G.flip > 0 ? (1 - G.flip / 0.75) * Math.PI * 2 : 0; if (G.flip > 0) G.mesh.position.y += Math.sin((1 - G.flip / 0.75) * Math.PI) * 1.2;
   const t = srv - 180;
   for (const id in others) {
     const o = others[id]; if (!o.mesh) continue;
@@ -376,7 +394,8 @@ function render(dt, srv) {
     const p = sampleOther(o, t); if (!p) continue;
     o.mesh.visible = Math.abs(p.z - G.z) < 160;
     o.mesh.position.x += (p.x - o.mesh.position.x) * Math.min(1, dt * 10); o.mesh.position.z = p.z;
-    animateRunner(o.mesh, p.s === "run" ? p.v || BASE : 0, dt, p.s === "fall");
+    animateRunner(o.mesh, p.s === "run" ? p.v || BASE : 0, dt, p.s === "fall" && !p.fl); o.mesh.position.y += p.y || 0;
+    if (p.fl) { o.flipT = (o.flipT || 0) + dt; o.mesh.rotation.x = Math.min(1, o.flipT / 0.75) * Math.PI * 2; } else { o.flipT = 0; o.mesh.rotation.x = 0; }
   }
   // camera bám sau lưng
   camPos.set(G.x * 0.7, 5.2, G.z - 8.5); camLook.set(G.x * 0.85, 1.2, G.z + 14);
@@ -398,9 +417,21 @@ function raceRows() {
   for (const id in others) { const o = others[id]; if (o.race !== raceId) continue; const b = o.buf[o.buf.length - 1]; if (b) rows.push({ id, name: o.name, z: b.z, ft: o.fin || 0, ok: o.ok || 0, s: b.s }); }
   return rows.sort((a, b) => (a.ft && b.ft ? a.ft - b.ft : a.ft ? -1 : b.ft ? 1 : b.z - a.z));
 }
+// bản đồ phụ: dải đường 2 km, chấm tròn là vị trí từng người
+(function () { const tr = document.querySelector(".mm-track"); for (let i = 1; i <= GATES; i++) { const b = document.createElement("b"); b.style.bottom = (i * GATE_GAP / RACE) * 100 + "%"; tr.appendChild(b); } })();
+function miniMap(rows) {
+  const box = $("mm-dots"), seen = new Set();
+  for (const r of rows) {
+    seen.add(r.id); let d = box.querySelector(`[data-id="${CSS.escape(r.id)}"]`);
+    if (!d) { d = document.createElement("span"); d.dataset.id = r.id; d.textContent = initials(r.name); d.style.background = colorOf(r.name); d.title = r.name; if (r.id === me.id) d.className = "me"; box.appendChild(d); }
+    d.style.bottom = Math.min(100, (r.ft ? RACE : r.z) / RACE * 100) + "%";
+  }
+  for (const d of [...box.children]) if (!seen.has(d.dataset.id)) d.remove();
+}
 function liveBoard() {
-  if (performance.now() - liveT < 400) return; liveT = performance.now();
+  if (performance.now() - liveT < 250) return; liveT = performance.now();
   const rows = raceRows(), idx = rows.findIndex((r) => r.id === me.id);
+  miniMap(rows);
   $("h-rank").textContent = rows.length > 1 ? `#${idx + 1}/${rows.length}` : "Chạy 1 mình";
   $("live").style.display = rows.length > 1 ? "" : "none";
   $("live").innerHTML = rows.slice(0, 6).map((r, i) => `<div class="${r.id === me.id ? "me" : ""}"><span>${i + 1}. ${esc(r.name)}</span><span>${r.ft ? "🏁" : Math.round(r.z) + "m"}</span></div>`).join("");
