@@ -209,27 +209,29 @@ function buildWorld(seed) {
   for (let z = 45; z < RACE - 20;) {
     z += 13 + r() * 15; if (nearGate(z)) continue;
     const t = r(), lanes = shuffleR([0, 1, 2], r);
-    if (t < 0.3) { // ô tô cắt ngang qua đường ở giao lộ
-      const g = new THREE.Group(), col = carCols[(r() * carCols.length) | 0];
-      const body = new THREE.Mesh(carGeo, M(col)); body.position.y = 0.75; g.add(body);
-      const cab = new THREE.Mesh(cabGeo, M("#1d2733")); cab.position.set(0, 1.55, -0.2); g.add(cab);
-      for (const [wx, wz] of [[-0.95, 1.3], [0.95, 1.3], [-0.95, -1.3], [0.95, -1.3]]) { const w = new THREE.Mesh(wheelGeo, M("#111")); w.rotation.z = Math.PI / 2; w.position.set(wx, 0.38, wz); g.add(w); }
-      const dir = r() < 0.5 ? 1 : -1; g.rotation.y = (dir * Math.PI) / 2; g.position.z = z; group.add(g);
-      // vạch qua đường
-      const zebra = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF * 2, 3.2), new THREE.MeshLambertMaterial({ map: canvasTex(128, 32, (c, w, h) => { c.fillStyle = "#4a525d"; c.fillRect(0, 0, w, h); c.fillStyle = "#eee"; for (let x = 4; x < w; x += 14) c.fillRect(x, 3, 7, h - 6); }) }));
-      zebra.rotation.x = -Math.PI / 2; zebra.position.set(0, 0.01, z); group.add(zebra);
-      obs.push({ type: "car", z, mesh: g, dir, speed: 7 + r() * 6, phase: r() * 40, x: 0 });
-    } else if (t < 0.58) {
+    if (t < 0.5) {
       const x = LANES[lanes[0]], g = new THREE.Group(), a = new THREE.Mesh(mudGeo, mudMat); a.scale.set(1.6, 1, 2.3); g.add(a); const b = new THREE.Mesh(mudGeo, mudMat2); b.scale.set(0.8, 1.4, 1); b.position.set(-0.4, 0.02, -0.4); g.add(b);
       g.position.set(x, 0.03, z); group.add(g); obs.push({ type: "mud", z, x, mesh: g });
       if (r() < 0.4) { const x2 = LANES[lanes[1]], g2 = g.clone(); g2.position.x = x2; group.add(g2); obs.push({ type: "mud", z: z + 2, x: x2, mesh: g2 }); }
-    } else if (t < 0.9) { // hàng rào: phải nhảy qua
+    } else if (t < 0.88) { // hàng rào: phải nhảy qua
       const n = r() < 0.35 ? 3 : r() < 0.6 ? 2 : 1, cover = lanes.slice(0, n).sort();
       for (const li of cover) { const f = fence.clone(); f.position.set(LANES[li], 0, z); group.add(f); obs.push({ type: "fence", z, x: LANES[li], mesh: f }); }
     }
     if (r() < 0.22) { const x = LANES[lanes[2]], m = new THREE.Mesh(boltGeo, boltMat); m.position.set(x, 1.3, z + 4); m.scale.setScalar(1.1); group.add(m); obs.push({ type: "bolt", z: z + 4, x, mesh: m }); }
   }
-  R.world = { group, obs };
+  // ô tô chạy dọc theo làn: xe ngược chiều lao tới và xe cùng chiều chạy chậm; vị trí tính theo giờ chung nên ai cũng thấy giống nhau
+  const cars = [];
+  for (let i = 0; i < 34; i++) {
+    const g = new THREE.Group(), col = carCols[(r() * carCols.length) | 0];
+    const body = new THREE.Mesh(carGeo, M(col)); body.position.y = 0.75; g.add(body);
+    const cab = new THREE.Mesh(cabGeo, M("#1d2733")); cab.position.set(0, 1.55, -0.3); g.add(cab);
+    for (const [wx, wz] of [[-0.95, 1.3], [0.95, 1.3], [-0.95, -1.3], [0.95, -1.3]]) { const w = new THREE.Mesh(wheelGeo, M("#111")); w.rotation.z = Math.PI / 2; w.position.set(wx, 0.38, wz); g.add(w); }
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.2, 0.05), new THREE.MeshBasicMaterial({ color: "#fff3b0" })); lamp.position.set(0, 0.8, 2.12); g.add(lamp);
+    const on = r() < 0.6, v = on ? -(6 + r() * 5) : 3 + r() * 3;
+    g.rotation.y = on ? Math.PI : 0; group.add(g);
+    cars.push({ type: "car", mesh: g, x: LANES[(r() * 3) | 0], v, z0: 150 + r() * (RACE + 200), z: 0 });
+  }
+  R.world = { group, obs, cars };
 }
 
 /* ---- nhân vật chạy ---- */
@@ -341,10 +343,7 @@ function update(dt) {
   const raceT = (net.now() - G.race.at) / 1000;
   for (const o of R.world.obs) {
     if (Math.abs(o.z - G.z) > 3) continue;
-    if (o.type === "car") {
-      const cx = carX(o, raceT);
-      if (Math.abs(cx - G.x) < 2.2 && Math.abs(o.z - G.z) < 1.3 && !G.hitSet.has(o)) { G.hitSet.add(o); G.stumble = 1.2; G.push = Math.sign(G.x - cx || 1) * 6; toast("🚗 Bị xe tông! Ngã nhào"); buzz(150); flash(0.3); setTimeout(() => G && G.hitSet.delete(o), 2500); }
-    } else if (o.type === "fence") {
+    if (o.type === "fence") {
       if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < 1.6 && Math.abs(o.z - G.z) < 0.5) {
         G.hitSet.add(o);
         if (G.jy > 0.85) { if (!G.cleared || G.cleared < G.t - 0.5) { toast("🦘 Nhảy qua rào!"); G.cleared = G.t; } }
@@ -354,6 +353,14 @@ function update(dt) {
       G.hitSet.add(o);
       if (o.type === "mud") { addEffect("mud", 0.42, 2.2); toast("🟤 Sa lầy!"); buzz(60); }
       else { addEffect("boost", 1.8, 3); flash(0.8); toast("⚡ Sét tăng tốc!"); o.mesh.visible = false; }
+    }
+  }
+  if (!(G.safe > G.t)) for (const c of R.world.cars) {
+    const cz = carZ(c, raceT);
+    if (Math.abs(cz - G.z) < 2.6 && Math.abs(c.x - G.x) < 1.45 && !G.hitSet.has(c)) {
+      G.hitSet.add(c); G.stumble = 1.3; G.push = (G.x >= c.x ? 1 : -1) * 7; G.safe = G.t + 1.5;
+      toast(c.v < 0 ? "🚗 Bị xe ngược chiều tông! Ngã nhào" : "🚙 Đâm vào đuôi xe! Ngã nhào"); buzz(150); flash(0.3);
+      setTimeout(() => G && G.hitSet.delete(c), 3000);
     }
   }
   // va chạm giữa người chơi
@@ -372,7 +379,7 @@ function update(dt) {
   if (G.gate < GATES && G.z >= (G.gate + 1) * GATE_GAP) { G.z = (G.gate + 1) * GATE_GAP; G.gate++; ask(); }
   if (G.z >= RACE && G.state === "run") finish();
 }
-function carX(o, t) { const span = (ROAD_HALF + 14) * 2; const p = ((o.speed * Math.max(0, t) + o.phase) % span + span) % span; return o.dir * (p - span / 2); }
+function carZ(c, t) { const span = RACE + 450; return ((((c.z0 + c.v * Math.max(0, t)) + 150) % span) + span) % span - 150; }
 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function render(dt, srv) {
@@ -380,9 +387,9 @@ function render(dt, srv) {
   for (const o of R.world.obs) {
     if (Math.abs(o.z - G.z) > 200) { o.mesh.visible = false; continue; }
     o.mesh.visible = o.type !== "bolt" || !G.hitSet.has(o);
-    if (o.type === "car") o.mesh.position.x = carX(o, raceT);
     if (o.type === "bolt") { o.mesh.rotation.y += dt * 3; o.mesh.position.y = 1.3 + Math.sin(srv / 300 + o.z) * 0.2; }
   }
+  for (const c of R.world.cars) { const z = carZ(c, raceT); c.mesh.visible = Math.abs(z - G.z) < 200; c.mesh.position.set(c.x, 0, z); }
   // sấm sét ngẫu nhiên trên trời khi gần tia sét
   if (G.state === "run" && Math.random() < dt * 0.06) flash(0.35);
   const sp = curSpeed();
@@ -458,7 +465,7 @@ function ask() {
   const tick = () => { const left = T - (performance.now() - start) / 1000; $("q-tm").style.width = Math.max(0, (left / T) * 100) + "%"; if (left <= 0 && !answered) choose(-1); };
   clearInterval(G.qIv); G.qIv = setInterval(tick, 100); tick();
   $("q-o").onclick = (e) => { const b = e.target.closest("button"); if (b) choose(+b.dataset.i); };
-  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; addEffect(...G.pending); if (G.pending[0] === "boost") flash(0.8); sendState(); };
+  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; addEffect(...G.pending); if (G.pending[0] === "boost") flash(0.8); sendState(); };
 }
 
 /* ---- về đích ---- */
