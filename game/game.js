@@ -65,10 +65,21 @@ $("f-login").addEventListener("submit", (e) => {
 $("rename").addEventListener("click", (e) => { e.preventDefault(); show("s-login"); $("nm").focus(); });
 $("tolobby").addEventListener("click", () => { stopRace(); enterLobby(); });
 
-let readyFor = "";
-function pushPresence(status) { net && net.setPresence({ n: me.name, rd: readyFor, s: status || (screen === "game" ? "run" : screen === "s-result" ? "done" : "lobby") }); }
+/* ---------- phòng chờ: người chơi bấm Sẵn sàng, admin bấm Bắt đầu ---------- */
+let isReady = false, enteredRace = "";
+const ADMIN_HASH = "306ded2c773cf7a3a49c971cf3c4ac9c42547f17bb42f73842ce1f4d1650be0f"; // sha256("solera:" + mã admin)
+let isAdmin = LS.sg_admin_ok === ADMIN_HASH;
+(async () => {
+  const code = new URLSearchParams(location.search).get("admin");
+  if (!code || !crypto.subtle) return;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("solera:" + code.trim()));
+  const hex = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  if (hex === ADMIN_HASH) { isAdmin = true; LS.sg_admin_ok = hex; history.replaceState(null, "", location.pathname + location.hash); if (screen === "s-lobby") { pushPresence(); renderLobby(); } }
+})();
+const START_DELAY = 6000;
+function pushPresence(status) { net && net.setPresence({ n: me.name, rd: isReady, ad: isAdmin ? 1 : 0, s: status || (screen === "game" ? "run" : screen === "s-result" ? "done" : "lobby") }); }
 function enterLobby() {
-  readyFor = ""; show("s-lobby");
+  isReady = false; show("s-lobby");
   $("me-nm").textContent = me.name; const a = $("me-av"); a.textContent = initials(me.name); a.style.background = colorOf(me.name);
   pushPresence("lobby"); renderLobby(); loadBoard();
   startMusic("lobby"); syncSnd();
@@ -79,35 +90,54 @@ $("ready").addEventListener("click", async () => {
   unlock();
   await bankReady;
   if (BANK.length < GATES) { alert("Chưa tải được bộ câu hỏi, vui lòng tải lại trang."); return; }
-  $("ready").disabled = true;
-  try { const r = await net.joinOrCreateRace(COUNTDOWN_MS); race = r; readyFor = r.id; pushPresence("lobby"); } catch (e) { alert("Không kết nối được máy chủ, thử lại sau."); }
-  $("ready").disabled = false; renderLobby();
+  isReady = !isReady; pushPresence("lobby"); renderLobby();
+});
+let admArm = 0;
+$("adm-go").addEventListener("click", async () => {
+  unlock();
+  const list = lobbyList(), ready = list.filter((p) => p.rd && p.s === "lobby");
+  if (!ready.length) return;
+  const waiting = list.filter((p) => !p.rd && p.s === "lobby" && p.id !== me.id).length;
+  if (waiting && admArm < Date.now()) { admArm = Date.now() + 5000; renderLobby(); return; } // còn người chưa sẵn sàng: bấm lần nữa để xác nhận
+  admArm = 0;
+  const now = net.now(), ids = {};
+  ready.forEach((p) => (ids[p.id] = 1));
+  $("adm-go").disabled = true;
+  try { await net.setRace({ id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 6), seed: (Math.random() * 2 ** 31) | 0, at: now + START_DELAY, ids, by: me.name }); }
+  catch (e) { alert("Không kết nối được máy chủ, thử lại sau."); }
+  $("adm-go").disabled = false; renderLobby();
 });
 
+function lobbyList() { return Object.entries(presence).map(([id, p]) => ({ id, ...p })); }
 function renderLobby() {
   if (!net) return;
-  const now = net.now(), list = Object.entries(presence).map(([id, p]) => ({ id, ...p }));
+  const now = net.now(), list = lobbyList();
+  const live = race && race.ids && now < race.at + 1000 * 60 * 8 && list.some((p) => race.ids[p.id] && p.s === "run");
   $("on-count").textContent = list.length ? list.length + " người" : "";
-  $("plist").innerHTML = list.length ? list.sort((a, b) => (a.n || "").localeCompare(b.n || "", "vi")).map((p) => {
-    const tag = race && p.rd === race.id && race.at > now ? `<span class="tag done">Sẵn sàng</span>` : p.s === "run" ? `<span class="tag run">Đang chạy</span>` : p.s === "done" ? `<span class="tag">Về đích</span>` : `<span class="tag">Đang chờ</span>`;
-    return `<li><span class="av" style="width:28px;height:28px;font-size:12px;background:${colorOf(p.n || "?")}">${esc(initials(p.n || "?"))}</span><span class="nm">${esc(p.n || "")}${p.id === me.id ? " (bạn)" : ""}</span>${tag}</li>`;
+  $("plist").innerHTML = list.length ? list.sort((a, b) => (b.ad || 0) - (a.ad || 0) || (a.n || "").localeCompare(b.n || "", "vi")).map((p) => {
+    const tag = p.s === "run" ? `<span class="tag run">Đang chạy</span>` : p.s === "done" ? `<span class="tag">Về đích</span>` : p.rd ? `<span class="tag done">Sẵn sàng</span>` : `<span class="tag">Đang chờ</span>`;
+    return `<li><span class="av" style="width:28px;height:28px;font-size:12px;background:${colorOf(p.n || "?")}">${esc(initials(p.n || "?"))}</span><span class="nm">${esc(p.n || "")}${p.ad ? " 👑" : ""}${p.id === me.id ? " (bạn)" : ""}</span>${tag}</li>`;
   }).join("") : `<li class="empty">Chưa có ai, rủ đồng đội vào nhé.</li>`;
   $("board").innerHTML = board.length ? board.slice(0, 20).map((r, i) => `<tr class="${r.id === me.id ? "mine" : ""}"><td>${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td>${esc(r.name)}</td><td class="c">${r.correct}/${r.total}</td><td class="t">${fmt(r.time)}</td></tr>`).join("") : `<tr><td class="empty" colspan="4">Chưa có ai về đích.</td></tr>`;
-  // đếm ngược lượt chạy
+  const inLobby = list.filter((p) => p.s === "lobby"), nReady = inLobby.filter((p) => p.rd).length;
   const btn = $("ready"), cd = $("cd");
-  if (race && race.at > now) {
-    const n = list.filter((p) => p.rd === race.id).length, secs = Math.ceil((race.at - now) / 1000);
-    if (readyFor === race.id) { btn.textContent = "Đã sẵn sàng ✓"; btn.disabled = true; cd.innerHTML = `<b>${secs}s</b>Xuất phát sau ${secs} giây · ${n} người cùng chạy`; }
-    else { btn.textContent = "Sẵn sàng · Vào lượt này"; btn.disabled = false; cd.innerHTML = `Lượt chạy sắp xuất phát sau <b>${secs}s</b>${n} người đã sẵn sàng`; }
-  } else {
-    btn.textContent = "Sẵn sàng"; btn.disabled = false;
-    cd.textContent = "Bấm Sẵn sàng để mở lượt mới. Ai bấm trong " + COUNTDOWN_MS / 1000 + " giây đếm ngược sẽ chạy cùng.";
+  btn.textContent = isReady ? "Đã sẵn sàng ✓ (bấm để huỷ)" : "Sẵn sàng"; btn.classList.toggle("navy", isReady);
+  cd.innerHTML = live ? `Cuộc đua đang diễn ra. Bạn sẽ vào lượt sau khi admin bắt đầu.<br><b>${nReady}/${inLobby.length}</b> người trong phòng đã sẵn sàng`
+    : `<b>${nReady}/${inLobby.length}</b> người đã sẵn sàng · chờ admin bắt đầu cuộc đua`;
+  // bảng điều khiển admin
+  $("adm").hidden = !isAdmin;
+  if (isAdmin) {
+    const go = $("adm-go"), waiting = inLobby.filter((p) => !p.rd && p.id !== me.id).length;
+    $("adm-st").innerHTML = `<b>${nReady}</b> sẵn sàng · <b>${waiting}</b> chưa sẵn sàng${live ? " · đang có lượt chạy" : ""}`;
+    go.disabled = !nReady;
+    go.textContent = !nReady ? "Chờ người chơi bấm Sẵn sàng" : admArm > Date.now() ? `Còn ${waiting} người chưa sẵn sàng. Bấm lần nữa để vẫn bắt đầu` : `🏁 Bắt đầu cuộc đua · ${nReady} người`;
   }
 }
 setInterval(() => {
   if (screen !== "s-lobby" || !net) return;
   renderLobby();
-  if (race && readyFor === race.id && net.now() >= race.at - 3200) startRace(race);
+  // admin mở lượt có tên mình: vào đường chạy, đếm ngược tới giờ xuất phát
+  if (race && race.ids && race.ids[me.id] && race.id !== enteredRace && net.now() < race.at + 5000) { enteredRace = race.id; startRace(race); }
 }, 250);
 
 /* =================== 3D =================== */
@@ -333,7 +363,7 @@ async function startRace(r) {
   const startLane = (me.id.charCodeAt(0) + me.id.charCodeAt(1)) % 3;
   G = { race: r, z: 0, x: LANES[startLane], lane: startLane, t: 0, mesh, effects: [], stumble: 0, push: 0, gate: 0, qs: pickQuestions(r.seed), answers: [], state: "count", finishT: 0, jy: 0, jv: 0, flip: 0, bumpCd: {}, hitSet: new Set(), lastFrame: performance.now() };
   for (const id in others) if (others[id].race === r.id && !others[id].mesh) { others[id].mesh = makeRunner(others[id].name, colorOf(others[id].name), false); R.scene.add(others[id].mesh); }
-  readyFor = ""; pushPresence("run"); G.beep = 0; startMusic("race"); setIntensity(0); syncSnd();
+  isReady = false; pushPresence("run"); G.beep = 0; startMusic("race"); setIntensity(0); syncSnd();
   G.sendIv = setInterval(sendState, 1000 / SEND_HZ); sendState();
   $("qm").classList.remove("on"); $("wait").classList.remove("on"); hud();
   raf = requestAnimationFrame(loop);

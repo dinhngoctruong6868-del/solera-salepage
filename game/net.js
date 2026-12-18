@@ -50,6 +50,7 @@ async function firebaseNet() {
       });
       return res.snapshot.val();
     },
+    setRace(race) { return fb.set(fb.ref(db, `${ROOT}/race/current`), race); },
     sendState(st) { return fb.set(stRef, st); },
     onState(cb) {
       const r = fb.ref(db, `${ROOT}/st`);
@@ -98,6 +99,7 @@ function localNet() {
       bc.postMessage({ k: "race", race }); raceCbs.forEach((f) => f(race));
       return race;
     },
+    async setRace(race) { localStorage[KEY] = JSON.stringify(race); bc.postMessage({ k: "race", race }); raceCbs.forEach((f) => f(race)); },
     sendState(st) { bc.postMessage({ k: "st", id: myId, st }); },
     onState(cb) { stCbs.push(cb); },
     leave() { bc.postMessage({ k: "pres", id: myId, p: null }); },

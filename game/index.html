@@ -71,6 +71,8 @@ input[type=text]:focus{border-color:var(--gold)}
 .hud{position:absolute;left:0;right:0;top:0;padding:10px 10px calc(env(safe-area-inset-top)*0);display:flex;gap:6px;align-items:center;color:#fff;pointer-events:none;z-index:2}
 .hud .box{background:rgba(7,29,56,.72);backdrop-filter:blur(4px);border-radius:10px;padding:6px 8px;font-size:13px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .hud .grow{flex:1}
+.adm{border:2px solid var(--gold,#c4874c)}
+.adm .adm-st{font-size:14px;margin:4px 0 10px}
 .sndtop{position:absolute;right:12px;top:14px;z-index:2;border:1px solid rgba(233,195,154,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:18px;padding:6px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer}
 .sndtop.pulse{animation:sndp 1.2s ease-in-out infinite}
 @keyframes sndp{50%{background:rgba(233,195,154,.45)}}
@@ -166,7 +168,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <div class="card">
       <h2>Luật chơi</h2>
       <ul class="rules">
-        <li><i>👥</i><span>Mọi người bấm "Sẵn sàng" trong lúc đếm ngược sẽ xuất phát cùng một lượt, chạy chung một đường.</span></li>
+        <li><i>👥</i><span>Vào phòng chờ, bấm "Sẵn sàng". Khi đủ người, admin bấm Bắt đầu: mọi người đã sẵn sàng cùng xuất phát, chạy chung một đường.</span></li>
         <li><i>⬅️</i><span>Vuốt trái, phải hoặc bấm nút để đổi làn (máy tính: phím mũi tên).</span></li>
         <li><i>🚗</i><span>Ô tô chạy dọc đường: xe ngược chiều lao tới, xe cùng chiều chạy chậm phía trước. Đổi làn để né, bị tông là ngã.</span></li>
         <li><i>🟤</i><span>Vũng lầy: chạy chậm hẳn vài giây (nhảy qua được).</span></li>
@@ -193,6 +195,11 @@ input[type=text]:focus{border-color:var(--gold)}
     <div>
       <button class="btn" id="ready">Sẵn sàng</button>
       <div class="cd" id="cd"></div>
+    </div>
+    <div class="card adm" id="adm" hidden>
+      <h2>👑 Điều khiển admin</h2>
+      <p class="adm-st" id="adm-st"></p>
+      <button class="btn" id="adm-go" type="button">🏁 Bắt đầu cuộc đua</button>
     </div>
     <div class="card">
       <h2>Đang trong phòng <small id="on-count"></small></h2>
