@@ -26,7 +26,7 @@ button{font:inherit;cursor:pointer;border:0}
 .top h1{font-size:28px;line-height:1.15;margin:6px 0 6px;font-weight:800}
 .top h1 em{font-style:normal;color:var(--goldlt)}
 .top p{font-size:14px;opacity:.85;line-height:1.5}
-.body{padding:18px 16px 24px;flex:1;display:flex;flex-direction:column;gap:14px}
+.body{padding:18px 16px 90px;flex:1;display:flex;flex-direction:column;gap:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .card h2{font-size:15px;margin-bottom:10px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
 .card h2 small{font-weight:500;color:var(--mute);font-size:12px}
@@ -73,14 +73,14 @@ input[type=text]:focus{border-color:var(--gold)}
 .prog{position:absolute;left:12px;right:12px;top:52px;height:8px;border-radius:8px;background:rgba(255,255,255,.18);z-index:2;pointer-events:none}
 .prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--goldlt))}
 .prog b{position:absolute;top:-3px;width:3px;height:14px;background:rgba(255,255,255,.55);border-radius:2px}
-.ctrl{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:2}
+.ctrl{position:absolute;bottom:calc(86px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:2}
 .ctrl button{width:84px;height:64px;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font-size:30px;backdrop-filter:blur(3px)}
 .ctrl button:active{background:rgba(255,255,255,.32)}
 .toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(7,29,56,.85);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;font-weight:600;z-index:3;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.4);z-index:4;pointer-events:none}
 /* question modal */
-.qm{position:absolute;inset:0;background:rgba(7,29,56,.7);z-index:5;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.qm{position:absolute;inset:0;background:rgba(7,29,56,.7);z-index:5;display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(80px + env(safe-area-inset-bottom))}
 .qm.on{display:flex}
 .qc{background:#fff;border-radius:18px;width:100%;padding:16px;max-height:92%;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -297,7 +297,7 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clie
 addEventListener("resize",()=>{if($("game").classList.contains("on"))resize()});
 const road=()=>{const rw=Math.min(W*.86,380);return{x:(W-rw)/2,w:rw,lw:rw/LANES}};
 const laneX=l=>{const r=road();return r.x+r.lw*(l+.5)};
-const PX=8; // pixel / mét
+const PX=8,FOOT=175; // pixel / mét; khoảng chừa dưới đáy cho nút điều khiển
 // marks of gates on progress bar
 (function(){const p=$("prog");for(let i=1;i<=GATES;i++){const b=document.createElement("b");b.style.left=(i*GATE_GAP/RACE*100)+"%";p.appendChild(b)}})();
 
@@ -401,7 +401,7 @@ function draw(){
   cx.fillStyle="rgba(255,255,255,.75)";
   for(let l=1;l<LANES;l++){const x=R.x+R.lw*l-2;for(let y=-80+off;y<H;y+=80)cx.fillRect(x,y,4,40)}
   cx.fillStyle="#e9c39a";cx.fillRect(R.x+2,0,3,H);cx.fillRect(R.x+R.w-5,0,3,H);
-  const toY=m=>H-(m-G.dist)*PX-40;
+  const toY=m=>H-(m-G.dist)*PX-FOOT;
   // vạch trạm câu hỏi + đích
   for(let i=G.gate+1;i<=GATES+1;i++){
     const m=i<=GATES?i*GATE_GAP:RACE,y=toY(m+6);if(y<-60||y>H+20)continue;
@@ -416,7 +416,7 @@ function draw(){
     else bolt(x,y,o.strike);
   }
   // người chạy
-  runner(G.dx,H-40-6*PX);
+  runner(G.dx,H-FOOT-6*PX);
   // chớp sét
   if(G.flash>0){cx.fillStyle=`rgba(255,250,220,${G.flash*.55})`;cx.fillRect(0,0,W,H)}
   // hiệu ứng tốc độ
