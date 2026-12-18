@@ -11,10 +11,11 @@ const API = "/api/game";
 const TEST = location.hash === "#test";
 
 /* ---------- hằng số đường chạy ---------- */
-const RACE = 2000, GATES = 10, GATE_GAP = RACE / (GATES + 1);
+const RACE = 3000, GATES = 30, GATE_GAP = RACE / (GATES + 1);
 const LANE_W = 3.4, LANES = [-LANE_W, 0, LANE_W], ROAD_HALF = 6.2;
 const BASE = TEST ? 60 : 12;
 const COUNTDOWN_MS = 15000;
+const BACK_M = 30; // trả lời sai hoặc hết giờ: bị đẩy lùi 30 m
 const SEND_HZ = 6;
 const COLORS = ["#c4874c", "#1f6fa3", "#2f8f5b", "#8a4fbf", "#c0473a", "#e0a325", "#3a7d7c", "#d0587e", "#5b6b7d", "#7a8f2e"];
 const colorOf = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
@@ -425,14 +426,15 @@ function update(dt) {
   if (G.state !== "run") return;
   G.effects = G.effects.filter((e) => e.until > G.t);
   if (G.stumble > 0) G.stumble -= dt;
-  const v = curSpeed(); G.z += v * dt;
+  const v = curSpeed(); if (!(G.back > 0)) G.z += v * dt;
+  if (G.back > 0) { const d = Math.min(G.back, 40 * dt); G.back -= d; G.z = Math.max(0, G.z - d); }
   if (G.jy > 0 || G.jv > 0) { G.jv -= 24 * dt; G.jy = Math.max(0, G.jy + G.jv * dt); if (G.jy === 0) G.jv = 0; }
   if (G.flip > 0) G.flip = Math.max(0, G.flip - dt);
   // đổi làn mượt; bị đẩy thì dạt ngang
   G.x += (LANES[G.lane] - G.x) * Math.min(1, dt * 9) + G.push * dt; G.push *= Math.pow(0.02, dt);
   G.x = Math.max(-ROAD_HALF + 0.6, Math.min(ROAD_HALF - 0.6, G.x));
   const raceT = (net.now() - G.race.at) / 1000;
-  for (const o of R.world.obs) {
+  for (const o of (G.back > 0 ? [] : R.world.obs)) { // đang bị đẩy lùi thì không vấp lại chướng ngại cũ
     if (Math.abs(o.z - G.z) > 3) continue;
     if (o.type === "fence") {
       if (!G.hitSet.has(o) && Math.abs(o.x - G.x) < 1.6 && Math.abs(o.z - G.z) < 0.5) {
@@ -517,7 +519,7 @@ function raceRows() {
   for (const id in others) { const o = others[id]; if (o.race !== raceId) continue; const b = o.buf[o.buf.length - 1]; if (b) rows.push({ id, name: o.name, z: b.z, ft: o.fin || 0, ok: o.ok || 0, s: b.s }); }
   return rows.sort((a, b) => (a.ft && b.ft ? a.ft - b.ft : a.ft ? -1 : b.ft ? 1 : b.z - a.z));
 }
-// bản đồ phụ: dải đường 2 km, chấm tròn là vị trí từng người
+// bản đồ phụ: dải đường 3 km, chấm tròn là vị trí từng người
 (function () { const tr = document.querySelector(".mm-track"); for (let i = 1; i <= GATES; i++) { const b = document.createElement("b"); b.style.bottom = (i * GATE_GAP / RACE) * 100 + "%"; tr.appendChild(b); } })();
 function miniMap(rows) {
   const box = $("mm-dots"), seen = new Set();
@@ -550,15 +552,15 @@ function ask() {
     if (answered) return; answered = true; clearInterval(G.qIv);
     const ok = i === q.ans; G.answers.push({ q, pick: i, ok });
     $("q-o").querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === q.ans) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
-    $("q-ex").innerHTML = `<div class="v ${ok ? "ok" : "no"}">${ok ? "Chính xác! ⚡ Sét tăng tốc 4 giây" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "🟤 Sa lầy 3 giây"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;
+    $("q-ex").innerHTML = `<div class="v ${ok ? "ok" : "no"}">${ok ? "Chính xác! ⚡ Sét tăng tốc 4 giây" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "⏪ Bị đẩy lùi " + BACK_M + " m"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;
     $("q-ex").classList.add("on"); $("q-go").classList.add("on");
-    G.pending = ok ? ["boost", 1.7, 4] : ["mud", 0.42, 3]; sfx(ok ? "ok" : "bad");
+    G.pending = ok ? ["boost", 1.7, 4] : null; sfx(ok ? "ok" : "bad");
     hud();
   };
   const tick = () => { const left = T - (performance.now() - start) / 1000; $("q-tm").style.width = Math.max(0, (left / T) * 100) + "%"; if (left <= 0 && !answered) choose(-1); };
   clearInterval(G.qIv); G.qIv = setInterval(tick, 100); tick();
   $("q-o").onclick = (e) => { const b = e.target.closest("button"); if (b) choose(+b.dataset.i); };
-  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; addEffect(...G.pending); if (G.pending[0] === "boost") { flash(0.8); sfx("zap"); } sendState(); };
+  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; if (G.pending) { addEffect(...G.pending); flash(0.8); sfx("zap"); } else { G.back = BACK_M; toast("⏪ Trả lời sai, lùi " + BACK_M + " m!"); } sendState(); };
 }
 
 /* ---- về đích ---- */
@@ -568,7 +570,7 @@ async function finish() {
   lastRaceId = G.race.id;
   const correct = G.answers.filter((a) => a.ok).length, res = { time: +G.t.toFixed(1), correct, total: GATES };
   $("r-time").textContent = fmt(res.time); $("r-ok").textContent = correct + "/" + GATES;
-  $("r-title").textContent = correct >= 8 ? "Xuất sắc! 🏆" : correct >= 5 ? "Về đích! 🏁" : "Cần ôn thêm 📚";
+  $("r-title").textContent = correct >= GATES * 0.8 ? "Xuất sắc! 🏆" : correct >= GATES * 0.5 ? "Về đích! 🏁" : "Cần ôn thêm 📚";
   $("r-sub").textContent = `${me.name} chạy ${RACE / 1000} km hết ${fmt(res.time)}, đúng ${correct}/${GATES} câu.`;
   $("rev").innerHTML = G.answers.map((a) => `<li class="${a.ok ? "ok" : ""}"><b>${esc(a.q.q)}</b><br>${a.ok ? "" : `<span class="y">Bạn chọn: ${a.pick < 0 ? "(hết giờ)" : esc(a.q.opts[a.pick])}</span><br>`}<span class="a">Đáp án: ${esc(a.q.opts[a.q.ans])}</span><br><span style="color:var(--mute)">${esc(a.q.explain)}</span></li>`).join("");
   cancelAnimationFrame(raf); raf = 0;
@@ -583,7 +585,7 @@ function renderRaceTable() {
   $("r-rank").textContent = "#" + (idx + 1) + (rows.length > 1 ? "/" + rows.length : "");
   const running = rows.filter((r) => !r.ft).length;
   $("r-live").textContent = running ? running + " người còn đang chạy" : "";
-  $("r-table").innerHTML = rows.map((r, i) => `<tr class="${r.id === me.id ? "mine" : ""}"><td>${i < 3 && r.ft ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td>${esc(r.name)}</td><td class="t">${r.ft ? fmt(r.ft) + " · " + r.ok + "/10" : "đang chạy " + Math.round(r.z) + " m"}</td></tr>`).join("");
+  $("r-table").innerHTML = rows.map((r, i) => `<tr class="${r.id === me.id ? "mine" : ""}"><td>${i < 3 && r.ft ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td>${esc(r.name)}</td><td class="t">${r.ft ? fmt(r.ft) + " · " + r.ok + "/" + GATES : "đang chạy " + Math.round(r.z) + " m"}</td></tr>`).join("");
 }
 setInterval(renderRaceTable, 1000);
 

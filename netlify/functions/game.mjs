@@ -2,7 +2,7 @@
 // Lưu toàn bộ trạng thái trong một blob, ghi có điều kiện theo etag để không đè dữ liệu của nhau.
 import { getStore } from "@netlify/blobs";
 
-const KEY = "room-v1";
+const KEY = "room-v2"; // v2: 3 km, 30 câu (bảng cũ 2 km, 10 câu nằm ở room-v1)
 const ONLINE_MS = 30_000;      // không ping quá 30 giây thì coi như rời phòng
 const TOUCH_MS = 12_000;       // ping thường chỉ ghi lại khi lần ghi trước đã cũ hơn mức này
 const MAX_PLAYERS = 2000;
