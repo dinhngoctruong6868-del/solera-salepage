@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Marathon Solera · Game kiến thức team ĐXMT Invest</title>
-<meta name="description" content="Game marathon vượt chướng ngại vật, trả lời câu hỏi về Solera Quy Nhơn. Lưu hành nội bộ.">
+<title>Marathon Solera 3D · Game kiến thức team ĐXMT Invest</title>
+<meta name="description" content="Game marathon 3D chạy chung, vượt chướng ngại vật, trả lời câu hỏi về Solera Quy Nhơn. Lưu hành nội bộ.">
 <meta name="theme-color" content="#0b2a4f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="vendor/three.module.min.js">
 <style>
 :root{--navy:#0b2a4f;--navy2:#071d38;--gold:#c4874c;--gold2:#a96c33;--goldlt:#e9c39a;--ivory:#f7f3ec;--ink:#1a2333;--mute:#6b6862;--line:#e3dacb;--ok:#2f8f5b;--bad:#c0473a;--sky:#3aa6e0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -65,7 +66,7 @@ input[type=text]:focus{border-color:var(--gold)}
 .foot{text-align:center;font-size:12px;color:var(--mute);padding:6px 0 4px;line-height:1.6}
 .foot b{color:var(--navy)}
 /* game */
-#game{background:#1b2c40;position:relative;height:100dvh;overflow:hidden;touch-action:none}
+#game{background:#9cc7e6;position:relative;height:100dvh;overflow:hidden;touch-action:none}
 #cv{display:block;width:100%;height:100%}
 .hud{position:absolute;left:0;right:0;top:0;padding:10px 12px calc(env(safe-area-inset-top)*0);display:flex;gap:8px;align-items:center;color:#fff;pointer-events:none;z-index:2}
 .hud .box{background:rgba(7,29,56,.72);backdrop-filter:blur(4px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -113,74 +114,98 @@ input[type=text]:focus{border-color:var(--gold)}
 .rev .y{color:var(--bad)}
 .row{display:flex;gap:10px}
 .row .btn{flex:1}
+
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+.flash{position:absolute;inset:0;background:#fffbe0;opacity:0;pointer-events:none;z-index:1;transition:opacity .35s}
+.live{position:absolute;right:12px;top:68px;z-index:2;background:rgba(7,29,56,.62);backdrop-filter:blur(4px);border-radius:10px;padding:6px 8px;color:#fff;font-size:12px;min-width:120px;pointer-events:none;max-height:40%;overflow:hidden}
+.live div{display:flex;gap:6px;justify-content:space-between;padding:1px 0}
+.live div.me{color:var(--goldlt);font-weight:700}
+.live span:first-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd{font-size:13px;color:var(--mute);text-align:center;margin-top:8px;min-height:18px}
+.cd b{color:var(--navy);font-size:22px;display:block}
+.wait{position:absolute;left:12px;right:12px;bottom:calc(160px + env(safe-area-inset-bottom));z-index:3;background:rgba(7,29,56,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13.5px;text-align:center;display:none}
+.wait.on{display:block}
+.mode{font-size:12px;text-align:center;padding:6px;border-radius:8px;background:#fdf1e3;color:var(--gold2)}
+.rk{width:100%;border-collapse:collapse;font-size:14px}
+.rk td{padding:7px 4px;border-bottom:1px solid var(--ivory)}
+.rk td:first-child{width:30px;font-weight:700;color:var(--gold2);text-align:center}
+.rk td.t{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk tr.mine td{background:#fbf3e9}
 </style>
 </head>
 <body>
 <div class="app">
 
-<!-- Màn 1: đăng nhập -->
 <section class="scr on" id="s-login">
   <div class="top">
     <div class="brand">Solera Quy Nhơn · ĐXMT Invest</div>
-    <h1>Marathon <em>Solera</em></h1>
-    <p>Chạy 2 km qua cửa ngõ Long Vân – Long Mỹ. Né ô tô, tránh vũng lầy, đón tia sét để tăng tốc. Mỗi trạm 200 m là một câu hỏi về dự án.</p>
+    <h1>Marathon <em>Solera</em> 3D</h1>
+    <p>Cả team cùng xuất phát trên đại lộ Long Vân – Long Mỹ. Né xe cắt ngang, tránh vũng lầy, đón tia sét để tăng tốc, chen lấn tông nhau. Mỗi trạm là một câu hỏi về dự án.</p>
   </div>
   <div class="body">
     <form class="card" id="f-login">
-      <label for="nm">Tên hiển thị trên bảng xếp hạng</label>
-      <input type="text" id="nm" maxlength="30" autocomplete="name" placeholder="VD: Hương – Phòng KD2" required>
+      <label for="nm">Tên hiển thị khi chạy và trên bảng xếp hạng</label>
+      <input type="text" id="nm" maxlength="24" autocomplete="name" placeholder="VD: Hương – KD2" required>
       <div class="err" id="login-err"></div>
       <button class="btn" type="submit">Vào phòng chờ</button>
     </form>
     <div class="card">
       <h2>Luật chơi</h2>
       <ul class="rules">
+        <li><i>👥</i><span>Mọi người bấm "Sẵn sàng" trong lúc đếm ngược sẽ xuất phát cùng một lượt, chạy chung một đường.</span></li>
         <li><i>⬅️</i><span>Vuốt trái, phải hoặc bấm nút để đổi làn (máy tính: phím mũi tên).</span></li>
-        <li><i>🚗</i><span>Đụng ô tô: vấp ngã, mất đà.</span></li>
-        <li><i>🟤</i><span>Lội vũng lầy: chạy chậm hẳn vài giây.</span></li>
-        <li><i>⚡</i><span>Chạm tia sét: tăng tốc mạnh.</span></li>
-        <li><i>❓</i><span>10 trạm câu hỏi, mỗi câu 20 giây. Đúng thì được sét tăng tốc, sai hoặc hết giờ thì sa lầy.</span></li>
-        <li><i>🏁</i><span>Xếp hạng theo thời gian về đích, ai nhanh hơn đứng trên. Chơi lại bao nhiêu lần cũng được, chỉ giữ thành tích tốt nhất.</span></li>
+        <li><i>🚗</i><span>Ô tô cắt ngang đường: bị tông là ngã, mất đà.</span></li>
+        <li><i>🟤</i><span>Vũng lầy: chạy chậm hẳn vài giây.</span></li>
+        <li><i>⚡</i><span>Tia sét: tăng tốc mạnh.</span></li>
+        <li><i>💥</i><span>Đâm vào người phía trước thì mình vấp; bị người sau tông thì bị đẩy dạt sang bên.</span></li>
+        <li><i>❓</i><span>10 trạm câu hỏi, mỗi câu 20 giây. Đúng: sét tăng tốc. Sai hoặc hết giờ: sa lầy.</span></li>
+        <li><i>🏁</i><span>Xếp hạng theo thời gian về đích. Bảng tổng giữ thành tích tốt nhất của mỗi người.</span></li>
       </ul>
     </div>
     <div class="foot">Lưu hành nội bộ team ĐXMT Invest<br><b>Ngọc Trường BĐS</b> · 0905 490 081</div>
   </div>
 </section>
 
-<!-- Màn 2: phòng chờ -->
 <section class="scr" id="s-lobby">
   <div class="top">
     <div class="brand">Phòng chờ</div>
-    <h1>Marathon <em>Solera</em></h1>
-    <div class="me" style="margin-top:8px"><span class="av" id="me-av"></span><span>Bạn đang chơi với tên <b id="me-nm"></b> · <a href="#" id="rename" style="color:var(--goldlt)">đổi tên</a></span></div>
+    <h1>Marathon <em>Solera</em> 3D</h1>
+    <div class="me" style="margin-top:8px"><span class="av" id="me-av"></span><span>Bạn chơi với tên <b id="me-nm"></b> · <a href="#" id="rename" style="color:var(--goldlt)">đổi tên</a></span></div>
   </div>
   <div class="body">
-    <button class="btn" id="ready">Sẵn sàng · Xuất phát</button>
+    <div class="mode" id="mode" hidden></div>
+    <div>
+      <button class="btn" id="ready">Sẵn sàng</button>
+      <div class="cd" id="cd"></div>
+    </div>
     <div class="card">
       <h2>Đang trong phòng <small id="on-count"></small></h2>
       <ul class="plist" id="plist"></ul>
     </div>
     <div class="card">
-      <h2>Bảng xếp hạng <small>thành tích tốt nhất</small></h2>
+      <h2>Bảng xếp hạng tổng <small>thành tích tốt nhất</small></h2>
       <table class="board" id="board"></table>
     </div>
-    <div class="net" id="net"></div>
-    <div class="foot">Câu hỏi theo giỏ hàng và chính sách Solera cập nhật 19–20/10/2026 và nguồn báo chí ghi trong phần giải thích.<br><b>Ngọc Trường BĐS</b> · 0905 490 081</div>
+    <div class="foot">Câu hỏi theo giỏ hàng, chính sách Solera (bảng giá 19/10/2026, chính sách từ 20/10/2026) và nguồn báo chí ghi trong phần giải thích.<br><b>Ngọc Trường BĐS</b> · 0905 490 081</div>
   </div>
 </section>
 
-<!-- Màn 3: chạy -->
 <section class="scr" id="game">
-  <canvas id="cv"></canvas>
+  <div id="stage"></div>
+  <div class="flash" id="flash"></div>
   <div class="hud">
     <div class="box" id="h-time">0:00</div>
     <div class="box" id="h-dist">0 m</div>
     <div class="grow"></div>
+    <div class="box" id="h-rank"></div>
     <div class="box" id="h-ok">✔ 0/10</div>
   </div>
   <div class="prog" id="prog"><i id="prog-i"></i></div>
+  <div class="live" id="live"></div>
   <div class="toast" id="toast"></div>
   <div class="count" id="count"></div>
+  <div class="wait" id="wait"></div>
   <div class="ctrl"><button id="bl" aria-label="Sang trái">◀</button><button id="br" aria-label="Sang phải">▶</button></div>
   <div class="qm" id="qm">
     <div class="qc">
@@ -194,7 +219,6 @@ input[type=text]:focus{border-color:var(--gold)}
   </div>
 </section>
 
-<!-- Màn 4: về đích -->
 <section class="scr" id="s-result">
   <div class="top">
     <div class="brand">Về đích</div>
@@ -205,293 +229,15 @@ input[type=text]:focus{border-color:var(--gold)}
     <div class="big">
       <div><b id="r-time"></b><span>thời gian</span></div>
       <div><b id="r-ok"></b><span>câu đúng</span></div>
-      <div><b id="r-rank">–</b><span>hạng</span></div>
+      <div><b id="r-rank">–</b><span>hạng lượt này</span></div>
     </div>
-    <div class="row"><button class="btn" id="again">Chạy lại</button><button class="btn ghost" id="tolobby">Phòng chờ</button></div>
+    <button class="btn ghost" id="tolobby">Về phòng chờ, chạy lượt mới</button>
+    <div class="card"><h2>Kết quả lượt chạy <small id="r-live"></small></h2><table class="rk" id="r-table"></table></div>
     <div class="card"><h2>Ôn lại 10 câu</h2><ul class="rev" id="rev"></ul></div>
     <div class="foot"><b>Ngọc Trường BĐS</b> · 0905 490 081</div>
   </div>
 </section>
 </div>
-
-<script>
-(()=>{
-"use strict";
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(1)};
-const API="/api/game";
-const LS=localStorage;
-let me={id:LS.sg_id||(LS.sg_id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))),name:LS.sg_name||""};
-const COLORS=["#c4874c","#0e3d73","#2f8f5b","#8a4fbf","#c0473a","#1f6fa3","#a96c33","#3a7d7c"];
-const colorOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
-const initials=n=>n.trim().split(/\s+/).slice(-1)[0].slice(0,1).toUpperCase();
-const show=id=>{document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)};
-
-/* ---------- mạng ---------- */
-let netOk=true,lastState=null,status="lobby",progress=0;
-async function api(body){
-  try{
-    const r=await fetch(API,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
-    const d=await r.json();
-    if(r.status===409&&body&&body.action!=="join"){await api({action:"join",id:me.id,name:me.name});return api(body)}
-    if(!r.ok)throw new Error(d.error||r.status);
-    netOk=true;lastState=d;renderLobby();return d;
-  }catch(e){netOk=false;renderLobby();return null}
-}
-const ping=()=>me.name&&api({action:"ping",id:me.id,status,progress:+progress.toFixed(2)});
-setInterval(()=>{if(document.visibilityState==="visible")ping()},5000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ping()});
-addEventListener("pagehide",()=>{try{navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([JSON.stringify({action:"leave",id:me.id})],{type:"application/json"}))}catch(e){}});
-
-/* ---------- đăng nhập / phòng chờ ---------- */
-$("nm").value=me.name;
-$("f-login").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const n=$("nm").value.replace(/[<>]/g,"").replace(/\s+/g," ").trim();
-  if(n.length<2){$("login-err").textContent="Nhập tên từ 2 ký tự.";return}
-  me.name=n;LS.sg_name=n;$("login-err").textContent="";
-  enterLobby();
-  api({action:"join",id:me.id,name:me.name});
-});
-$("rename").addEventListener("click",e=>{e.preventDefault();show("s-login");$("nm").focus()});
-function enterLobby(){status="lobby";progress=0;$("me-nm").textContent=me.name;const a=$("me-av");a.textContent=initials(me.name);a.style.background=colorOf(me.name);show("s-lobby");renderLobby();ping()}
-function localBoard(){try{return JSON.parse(LS.sg_local||"[]")}catch(e){return[]}}
-function renderLobby(){
-  const st=lastState;
-  $("net").textContent=netOk?"":"Mất kết nối máy chủ. Vẫn chơi được, kết quả sẽ lưu trên máy này.";
-  const on=st?st.online:[];
-  $("on-count").textContent=on.length?on.length+" người":"";
-  $("plist").innerHTML=on.length?on.map(p=>{
-    const tag=p.status==="playing"?`<span class="pbar"><i style="width:${Math.round(p.progress*100)}%"></i></span><span class="tag run">Đang chạy</span>`:p.status==="done"?`<span class="tag done">Về đích</span>`:`<span class="tag">Đang chờ</span>`;
-    return `<li><span class="av" style="width:28px;height:28px;font-size:12px;background:${colorOf(p.name)}">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)}${p.id===me.id?" (bạn)":""}</span>${tag}</li>`}).join(""):`<li class="empty">${netOk?"Chưa có ai, rủ đồng đội vào nhé.":"Không tải được danh sách."}</li>`;
-  const b=st?st.board:localBoard();
-  $("board").innerHTML=b.length?b.slice(0,20).map((r,i)=>`<tr class="${r.id===me.id?"mine":""}"><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${esc(r.name)}</td><td class="c">${r.correct}/${r.total}</td><td class="t">${fmt(r.time)}</td></tr>`).join(""):`<tr><td class="empty" colspan="4">Chưa có ai về đích.</td></tr>`;
-}
-$("ready").addEventListener("click",startRun);
-$("again").addEventListener("click",startRun);
-$("tolobby").addEventListener("click",enterLobby);
-
-/* ---------- câu hỏi ---------- */
-let BANK=[];
-const bankReady=fetch("questions.json",{cache:"no-cache"}).then(r=>r.json()).then(q=>BANK=q).catch(()=>{BANK=[]});
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function pickQuestions(n){
-  // chia đều theo chủ đề, ưu tiên câu chưa gặp gần đây
-  let seen;try{seen=new Set(JSON.parse(LS.sg_seen||"[]"))}catch(e){seen=new Set}
-  const byT={};BANK.forEach((q,i)=>{(byT[q.topic]||(byT[q.topic]=[])).push(i)});
-  const topics=shuffle(Object.keys(byT));
-  for(const t of topics)byT[t]=shuffle(byT[t]).sort((a,b)=>seen.has(a)-seen.has(b));
-  const out=[];let k=0;
-  while(out.length<n&&topics.some(t=>byT[t].length)){const t=topics[k++%topics.length];if(byT[t].length)out.push(byT[t].shift())}
-  const s=[...seen,...out].slice(-60);LS.sg_seen=JSON.stringify(s);
-  return out.map(i=>{const q=BANK[i];const ord=shuffle([0,1,2,3]);return{...q,opts:ord.map(j=>q.options[j]),ans:ord.indexOf(q.answer)}});
-}
-
-/* ---------- game ---------- */
-const cv=$("cv"),cx=cv.getContext("2d");
-const RACE=2000,GATES=10,GATE_GAP=RACE/(GATES+1);
-const TEST=location.hash==="#test";const BASE=TEST?90:13,LANES=3;
-let W=0,H=0,DPR=1,G=null,raf=0;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
-addEventListener("resize",()=>{if($("game").classList.contains("on"))resize()});
-const road=()=>{const rw=Math.min(W*.86,380);return{x:(W-rw)/2,w:rw,lw:rw/LANES}};
-const laneX=l=>{const r=road();return r.x+r.lw*(l+.5)};
-const PX=8,FOOT=175; // pixel / mét; khoảng chừa dưới đáy cho nút điều khiển
-// marks of gates on progress bar
-(function(){const p=$("prog");for(let i=1;i<=GATES;i++){const b=document.createElement("b");b.style.left=(i*GATE_GAP/RACE*100)+"%";p.appendChild(b)}})();
-
-async function startRun(){
-  await bankReady;
-  if(BANK.length<GATES){alert("Chưa tải được bộ câu hỏi, vui lòng tải lại trang.");return}
-  show("game");resize();
-  G={dist:0,t:0,lane:1,dx:laneX(1),speedMul:1,effects:[],objs:[],nextSpawn:40,gate:0,qs:pickQuestions(GATES),answers:[],paused:true,stumble:0,flash:0,bolt:null,stepT:0,done:false,last:0,nextStorm:120+Math.random()*80};
-  status="playing";progress=0;ping();
-  $("qm").classList.remove("on");hud();
-  let n=3;$("count").textContent=n;
-  const iv=setInterval(()=>{n--;if(n>0){$("count").textContent=n}else{clearInterval(iv);$("count").textContent="CHẠY!";setTimeout(()=>$("count").textContent="",600);G.paused=false;G.last=performance.now()}},700);
-  cancelAnimationFrame(raf);G.last=performance.now();raf=requestAnimationFrame(loop);
-}
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1400)}
-function addEffect(kind,mul,dur){G.effects=G.effects.filter(e=>e.kind!==kind);G.effects.push({kind,mul,until:G.t+dur})}
-function speed(){let m=1;for(const e of G.effects)m*=e.mul;if(G.stumble>0)m*=.25;return BASE*m}
-function move(d){if(!G||G.paused||G.done)return;G.lane=Math.max(0,Math.min(LANES-1,G.lane+d))}
-addEventListener("keydown",e=>{if(!$("game").classList.contains("on"))return;if(e.key==="ArrowLeft"||e.key==="a"){move(-1);e.preventDefault()}if(e.key==="ArrowRight"||e.key==="d"){move(1);e.preventDefault()}});
-const hold=(id,d)=>$(id).addEventListener("pointerdown",e=>{e.preventDefault();move(d)});
-hold("bl",-1);hold("br",1);
-let sx=null;
-cv.addEventListener("pointerdown",e=>{sx=e.clientX});
-cv.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>30)move(dx>0?1:-1);else move(e.clientX<W/2?-1:1);sx=null});
-
-function spawn(){
-  // không sinh vật cản sát trạm câu hỏi
-  const ahead=G.dist+H/PX+10;
-  const nextGate=(G.gate+1)*GATE_GAP;
-  if(Math.abs(ahead-nextGate)<25)return;
-  const r=Math.random();
-  const free=shuffle([0,1,2]);
-  if(r<.45){G.objs.push({type:"car",lane:free[0],y:ahead,color:["#c0473a","#1f6fa3","#e8b33c","#ffffff","#2f8f5b"][Math.random()*5|0],v:4+Math.random()*4})}
-  else if(r<.8){G.objs.push({type:"mud",lane:free[0],y:ahead})}
-  else{G.objs.push({type:"car",lane:free[0],y:ahead,color:"#5b6b7d",v:3});G.objs.push({type:"mud",lane:free[1],y:ahead+12})}
-  if(Math.random()<.18)G.objs.push({type:"bolt",lane:free[2],y:ahead+6});
-}
-function storm(){ // sấm sét: đánh xuống một làn, để lại tia sét tăng tốc
-  const lane=Math.random()*3|0;G.flash=1;G.objs.push({type:"bolt",lane,y:G.dist+H/PX*.55,strike:.6});toast("⚡ Sấm sét! Chạy vào làn có tia sét để tăng tốc");
-}
-function loop(now){
-  raf=requestAnimationFrame(loop);
-  const dt=Math.min(.05,(now-G.last)/1000);G.last=now;
-  if(!G.paused&&!G.done)update(dt);
-  draw();
-}
-function update(dt){
-  G.t+=dt;
-  G.effects=G.effects.filter(e=>e.until>G.t);
-  if(G.stumble>0)G.stumble-=dt;
-  G.flash=Math.max(0,G.flash-dt*1.6);
-  const v=speed();G.dist+=v*dt;G.stepT+=v*dt;
-  G.dx+=(laneX(G.lane)-G.dx)*Math.min(1,dt*14);
-  if(G.dist>=G.nextSpawn){spawn();G.nextSpawn=G.dist+14+Math.random()*16}
-  if(G.dist>=G.nextStorm){storm();G.nextStorm=G.dist+150+Math.random()*120}
-  // ô tô chạy ngược chiều về phía người chơi
-  const py=G.dist+6; // vị trí người chơi (m) tính từ đáy màn hình
-  for(const o of G.objs){
-    if(o.type==="car")o.y-=o.v*dt;
-    if(o.strike)o.strike=Math.max(0,o.strike-dt);
-    if(o.hit)continue;
-    const near=Math.abs(o.y-py)<(o.type==="car"?3.2:o.type==="mud"?2.6:2.2);
-    const sameLane=Math.abs(laneX(o.lane)-G.dx)<road().lw*.45;
-    if(near&&sameLane){
-      o.hit=true;
-      if(o.type==="car"){G.stumble=1.1;addEffect("boost",1,0);toast("🚗 Đụng xe! Vấp ngã");buzz(120)}
-      else if(o.type==="mud"){addEffect("mud",.45,2.2);toast("🟤 Sa lầy!");buzz(60)}
-      else{addEffect("boost",1.8,3);G.flash=.5;toast("⚡ Tăng tốc!")}
-    }
-  }
-  G.objs=G.objs.filter(o=>o.y>G.dist-10&&!(o.hit&&o.type==="bolt"));
-  // trạm câu hỏi
-  if(G.gate<GATES&&G.dist>=(G.gate+1)*GATE_GAP){G.gate++;ask()}
-  progress=G.dist/RACE;
-  if(G.dist>=RACE)finish();
-  hud();
-}
-function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-function hud(){
-  $("h-time").textContent="⏱ "+fmt(G.t);
-  $("h-dist").textContent=Math.min(RACE,Math.round(G.dist))+" / "+RACE+" m";
-  $("h-ok").textContent="✔ "+G.answers.filter(a=>a.ok).length+"/"+GATES;
-  $("prog-i").style.width=Math.min(100,G.dist/RACE*100)+"%";
-}
-
-/* ---- vẽ ---- */
-function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
-function draw(){
-  if(!G)return;
-  const R=road(),off=(G.dist*PX)%80;
-  // nền: cỏ + kênh hai bên
-  cx.fillStyle="#3f6b47";cx.fillRect(0,0,W,H);
-  cx.fillStyle="#4c7d55";for(let y=-80+off;y<H;y+=80){cx.fillRect(0,y,W,40)}
-  // vỉa hè
-  cx.fillStyle="#d8cdb9";cx.fillRect(R.x-16,0,R.w+32,H);
-  cx.fillStyle="#c9bca4";for(let y=-80+off;y<H;y+=20){cx.fillRect(R.x-16,y,16,1);cx.fillRect(R.x+R.w,y,16,1)}
-  // cây hai bên
-  for(let y=-160+(G.dist*PX)%160;y<H;y+=160){tree(R.x-34,y);tree(R.x+R.w+34,y+80)}
-  // mặt đường
-  cx.fillStyle="#3c4552";cx.fillRect(R.x,0,R.w,H);
-  cx.fillStyle="rgba(255,255,255,.75)";
-  for(let l=1;l<LANES;l++){const x=R.x+R.lw*l-2;for(let y=-80+off;y<H;y+=80)cx.fillRect(x,y,4,40)}
-  cx.fillStyle="#e9c39a";cx.fillRect(R.x+2,0,3,H);cx.fillRect(R.x+R.w-5,0,3,H);
-  const toY=m=>H-(m-G.dist)*PX-FOOT;
-  // vạch trạm câu hỏi + đích
-  for(let i=G.gate+1;i<=GATES+1;i++){
-    const m=i<=GATES?i*GATE_GAP:RACE,y=toY(m+6);if(y<-60||y>H+20)continue;
-    if(i<=GATES){cx.fillStyle="rgba(196,135,76,.9)";cx.fillRect(R.x,y-6,R.w,12);cx.fillStyle="#fff";cx.font="700 13px 'Be Vietnam Pro',sans-serif";cx.textAlign="center";cx.fillText("TRẠM "+i+" · CÂU HỎI",W/2,y+5)}
-    else{for(let k=0;k<12;k++){cx.fillStyle=k%2?"#fff":"#111";cx.fillRect(R.x+k*R.w/12,y-8,R.w/12,8);cx.fillStyle=k%2?"#111":"#fff";cx.fillRect(R.x+k*R.w/12,y,R.w/12,8)}}
-  }
-  // vật thể
-  for(const o of G.objs){
-    const y=toY(o.y),x=laneX(o.lane);if(y<-80||y>H+80)continue;
-    if(o.type==="mud"){cx.fillStyle="#6b4a2b";cx.beginPath();cx.ellipse(x,y,R.lw*.42,22,0,0,7);cx.fill();cx.fillStyle="#7f5a36";cx.beginPath();cx.ellipse(x-8,y-4,R.lw*.22,9,0,0,7);cx.fill();cx.fillStyle="rgba(255,255,255,.18)";cx.beginPath();cx.ellipse(x+10,y+5,8,3,0,0,7);cx.fill()}
-    else if(o.type==="car")car(x,y,o.color,R.lw);
-    else bolt(x,y,o.strike);
-  }
-  // người chạy
-  runner(G.dx,H-FOOT-6*PX);
-  // chớp sét
-  if(G.flash>0){cx.fillStyle=`rgba(255,250,220,${G.flash*.55})`;cx.fillRect(0,0,W,H)}
-  // hiệu ứng tốc độ
-  const boost=G.effects.find(e=>e.kind==="boost"&&e.mul>1),mud=G.effects.find(e=>e.kind==="mud");
-  if(boost){cx.strokeStyle="rgba(233,195,154,.7)";cx.lineWidth=2;for(let i=0;i<8;i++){const x=R.x+Math.random()*R.w,y=Math.random()*H;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y+40);cx.stroke()}}
-  if(mud||G.stumble>0){cx.fillStyle="rgba(107,74,43,.12)";cx.fillRect(0,0,W,H)}
-}
-function tree(x,y){cx.fillStyle="#2e5236";cx.beginPath();cx.arc(x,y,18,0,7);cx.fill();cx.fillStyle="#3b6a44";cx.beginPath();cx.arc(x-4,y-4,11,0,7);cx.fill()}
-function car(x,y,c,lw){const w=Math.min(46,lw*.62),h=w*1.8;cx.fillStyle="rgba(0,0,0,.25)";rr(x-w/2+3,y-h/2+5,w,h,9);cx.fill();cx.fillStyle=c;rr(x-w/2,y-h/2,w,h,9);cx.fill();cx.fillStyle="#1d2733";rr(x-w/2+5,y+h*.12,w-10,h*.22,4);cx.fill();rr(x-w/2+5,y-h*.32,w-10,h*.16,4);cx.fill();cx.fillStyle="#ffe9a8";cx.fillRect(x-w/2+4,y+h/2-5,7,4);cx.fillRect(x+w/2-11,y+h/2-5,7,4)}
-function bolt(x,y,strike){
-  if(strike){cx.strokeStyle=`rgba(255,240,150,${strike*1.5})`;cx.lineWidth=4;cx.beginPath();cx.moveTo(x+10,0);let yy=0,xx=x+10;while(yy<y){yy+=30;xx+=(Math.random()-.5)*30;cx.lineTo(xx,yy)}cx.lineTo(x,y);cx.stroke()}
-  const t=performance.now()/200;cx.save();cx.translate(x,y);cx.scale(1+Math.sin(t)*.08,1+Math.sin(t)*.08);
-  cx.fillStyle="rgba(255,220,90,.28)";cx.beginPath();cx.arc(0,0,24,0,7);cx.fill();
-  cx.fillStyle="#ffd54a";cx.strokeStyle="#a96c33";cx.lineWidth=2;cx.beginPath();cx.moveTo(4,-20);cx.lineTo(-10,3);cx.lineTo(-1,3);cx.lineTo(-5,20);cx.lineTo(10,-4);cx.lineTo(1,-4);cx.closePath();cx.fill();cx.stroke();cx.restore();
-}
-function runner(x,y){
-  const ph=G.stepT*1.6,sw=Math.sin(ph),down=G.stumble>0;
-  cx.save();cx.translate(x,y);if(down)cx.rotate(Math.sin(G.t*30)*.3);
-  cx.fillStyle="rgba(0,0,0,.25)";cx.beginPath();cx.ellipse(0,18,14,5,0,0,7);cx.fill();
-  cx.strokeStyle="#7a4b2a";cx.lineWidth=6;cx.lineCap="round";
-  cx.beginPath();cx.moveTo(-5,2);cx.lineTo(-6,14+sw*5);cx.moveTo(5,2);cx.lineTo(6,14-sw*5);cx.stroke();
-  cx.fillStyle="#c4874c";rr(-11,-16,22,22,7);cx.fill();
-  cx.fillStyle="#fff";cx.font="700 9px sans-serif";cx.textAlign="center";cx.fillText("S",0,-2);
-  cx.strokeStyle="#c4874c";cx.lineWidth=5;cx.beginPath();cx.moveTo(-11,-10);cx.lineTo(-16,-2-sw*6);cx.moveTo(11,-10);cx.lineTo(16,-2+sw*6);cx.stroke();
-  cx.fillStyle="#f1c9a5";cx.beginPath();cx.arc(0,-23,8,0,7);cx.fill();
-  cx.fillStyle="#0b2a4f";cx.beginPath();cx.arc(0,-26,8,Math.PI,0);cx.fill();
-  cx.restore();
-}
-
-/* ---- câu hỏi trong trận ---- */
-let qTimer=0;
-function ask(){
-  G.paused=true;const q=G.qs[G.gate-1],qm=$("qm");
-  $("q-tp").textContent=q.topic;$("q-no").textContent="Trạm "+G.gate+"/"+GATES;
-  $("q-t").textContent=q.q;$("q-ex").className="ex";$("q-go").className="btn navy";
-  $("q-o").innerHTML=q.opts.map((o,i)=>`<button type="button" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("");
-  qm.classList.add("on");
-  const T=20,start=performance.now();let answered=false;
-  const choose=i=>{
-    if(answered)return;answered=true;clearInterval(qTimer);
-    const used=Math.min(T,(performance.now()-start)/1000);G.t+=used; // thời gian trả lời tính vào thành tích
-    const ok=i===q.ans;G.answers.push({q,pick:i,ok});
-    $("q-o").querySelectorAll("button").forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add("ok");else if(j===i)b.classList.add("no")});
-    const ex=$("q-ex");ex.innerHTML=`<div class="v ${ok?"ok":"no"}">${ok?"Chính xác! ⚡ Sét tăng tốc 4 giây":(i<0?"Hết giờ! ":"Chưa đúng. ")+"🟤 Sa lầy 3 giây"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;ex.classList.add("on");
-    $("q-go").classList.add("on");
-    if(ok){addEffect("boost",1.7,4);G.flash=.6}else{addEffect("mud",.45,3)}
-    hud();
-  };
-  const tick=()=>{const left=T-(performance.now()-start)/1000;$("q-tm").style.width=Math.max(0,left/T*100)+"%";if(left<=0&&!answered)choose(-1)};
-  clearInterval(qTimer);qTimer=setInterval(tick,100);tick();
-  $("q-o").onclick=e=>{const b=e.target.closest("button");if(b)choose(+b.dataset.i)};
-  $("q-go").onclick=()=>{qm.classList.remove("on");G.paused=false;G.last=performance.now()};
-}
-
-/* ---- về đích ---- */
-async function finish(){
-  G.done=true;cancelAnimationFrame(raf);status="done";progress=1;
-  const correct=G.answers.filter(a=>a.ok).length,res={time:+G.t.toFixed(1),correct,total:GATES};
-  // lưu tại máy
-  const lb=localBoard();const mine=lb.find(r=>r.id===me.id);
-  if(!mine)lb.push({id:me.id,name:me.name,...res});else if(res.time<mine.time)Object.assign(mine,res,{name:me.name});
-  lb.sort((a,b)=>a.time-b.time);LS.sg_local=JSON.stringify(lb.slice(0,50));
-  $("r-time").textContent=fmt(res.time);$("r-ok").textContent=correct+"/"+GATES;$("r-rank").textContent="…";
-  $("r-title").textContent=correct>=8?"Xuất sắc! 🏆":correct>=5?"Về đích! 🏁":"Cần ôn thêm 📚";
-  $("r-sub").textContent=`${me.name} chạy ${RACE/1000} km hết ${fmt(res.time)}, trả lời đúng ${correct}/${GATES} câu.`;
-  $("rev").innerHTML=G.answers.map(a=>`<li class="${a.ok?"ok":""}"><b>${esc(a.q.q)}</b><br>${a.ok?"":`<span class="y">Bạn chọn: ${a.pick<0?"(hết giờ)":esc(a.q.opts[a.pick])}</span><br>`}<span class="a">Đáp án: ${esc(a.q.opts[a.q.ans])}</span><br><span style="color:var(--mute)">${esc(a.q.explain)}</span></li>`).join("");
-  show("s-result");
-  const d=TEST?null:await api({action:"finish",id:me.id,result:res});
-  const board=d?d.board:localBoard();const idx=board.findIndex(r=>r.id===me.id);
-  $("r-rank").textContent=idx>=0?"#"+(idx+1):"–";
-}
-
-/* khởi động: nếu đã có tên thì vào thẳng phòng chờ */
-if(me.name){enterLobby();api({action:"join",id:me.id,name:me.name})}else{api()}
-})();
-</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
