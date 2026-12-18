@@ -15,6 +15,8 @@ const RACE = 3000, GATES = 30, GATE_GAP = RACE / (GATES + 1);
 const LANE_W = 3.4, LANES = [-LANE_W, 0, LANE_W], ROAD_HALF = 6.2;
 const BASE = TEST ? 60 : 12;
 const COUNTDOWN_MS = 15000;
+const DIAMOND = [9, 18, 27]; // trạm Kim Cương (đánh số từ 1)
+const OIL_S = 10; // Kim Cương sai: phụt xì dầu, đứng máy 10 giây
 const BACK_M = 30; // trả lời sai hoặc hết giờ: bị đẩy lùi 30 m
 const SEND_HZ = 6;
 const COLORS = ["#c4874c", "#1f6fa3", "#2f8f5b", "#8a4fbf", "#c0473a", "#e0a325", "#3a7d7c", "#d0587e", "#5b6b7d", "#7a8f2e"];
@@ -36,9 +38,13 @@ function pickQuestions(seed) {
   BANK.forEach((q, i) => (byT[q.topic] ||= []).push(i));
   const topics = shuffleR(Object.keys(byT).sort(), r);
   for (const t of topics) byT[t] = shuffleR(byT[t], r);
+  // câu Kim Cương: lấy từ nhóm câu khó (mức 3)
+  const hard = shuffleR(BANK.map((q, i) => i).filter((i) => BANK[i].level === 3), r).slice(0, DIAMOND.length);
+  for (const t of topics) byT[t] = byT[t].filter((i) => !hard.includes(i));
   const out = []; let k = 0;
-  while (out.length < GATES && topics.some((t) => byT[t].length)) { const t = topics[k++ % topics.length]; if (byT[t].length) out.push(byT[t].shift()); }
-  return out.map((i) => { const q = BANK[i], ord = shuffleR([0, 1, 2, 3], r); return { ...q, opts: ord.map((j) => q.options[j]), ans: ord.indexOf(q.answer) }; });
+  while (out.length < GATES - hard.length && topics.some((t) => byT[t].length)) { const t = topics[k++ % topics.length]; if (byT[t].length) out.push(byT[t].shift()); }
+  DIAMOND.forEach((g, j) => { if (hard[j] != null) out.splice(g - 1, 0, -1 - hard[j]); });
+  return out.map((i) => { const dia = i < 0, q = BANK[dia ? -1 - i : i], ord = shuffleR([0, 1, 2, 3], r); return { ...q, dia, opts: ord.map((j) => q.options[j]), ans: ord.indexOf(q.answer) }; });
 }
 
 /* ---------- bảng xếp hạng tổng (Netlify) ---------- */
@@ -260,7 +266,7 @@ function buildWorld(seed) {
     b.position.y = 7.6; g.add(b); g.position.z = z; group.add(g);
   };
   arch(0, "XUẤT PHÁT · SOLERA QUY NHƠN", "#0b2a4f");
-  for (let i = 1; i <= GATES; i++) arch(i * GATE_GAP, "TRẠM " + i + " · CÂU HỎI", "#c4874c");
+  for (let i = 1; i <= GATES; i++) DIAMOND.includes(i) ? arch(i * GATE_GAP, "💎 TRẠM " + i + " · KIM CƯƠNG", "#1aa3c9") : arch(i * GATE_GAP, "TRẠM " + i + " · CÂU HỎI", "#c4874c");
   arch(RACE, "VỀ ĐÍCH 🏁", "#2f8f5b");
   // chướng ngại vật xác định theo seed: mọi người thấy giống nhau
   const obs = [];
@@ -314,21 +320,54 @@ function makeRunner(name, color, mine) {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.25 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; g.add(shadow);
   const l = label(mine ? "Bạn · " + name : name, color); l.position.y = 2.45; g.add(l);
   if (mine) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 24), new THREE.MeshBasicMaterial({ color: "#e9c39a" })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring); }
-  g.userData = { legL, legR, armL, armR, torso, phase: 0 };
+  // đôi cánh thiên thần (hiện khi trả lời đúng câu Kim Cương)
+  const wings = new THREE.Group(); wings.position.set(0, 1.55, -0.2); wings.visible = false; g.add(wings);
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.5, 0.9, 1.3, 1.1, 1.9, 0.9); sh.bezierCurveTo(1.6, 0.6, 1.7, 0.4, 1.5, 0.2); sh.bezierCurveTo(1.3, 0.05, 1.25, -0.15, 1.0, -0.3); sh.bezierCurveTo(0.7, -0.35, 0.5, -0.5, 0.25, -0.55); sh.lineTo(0, 0);
+  const wGeo = new THREE.ShapeGeometry(sh), wMat = new THREE.MeshBasicMaterial({ color: "#ffffff", side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+  const wEdge = new THREE.MeshBasicMaterial({ color: "#ffe6a3", side: THREE.DoubleSide });
+  const wingL = new THREE.Group(), wingR = new THREE.Group();
+  for (const [w, sx] of [[wingL, -1], [wingR, 1]]) {
+    const m = new THREE.Mesh(wGeo, wMat); m.scale.set(sx, 1, 1); w.add(m);
+    const glow = new THREE.Mesh(wGeo, wEdge); glow.scale.set(sx * 1.06, 1.06, 1); glow.position.z = 0.01; w.add(glow);
+    wings.add(w);
+  }
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: "#ffd54a" })); halo.rotation.x = Math.PI / 2; halo.position.set(0, 0.85, 0.2); wings.add(halo);
+  g.userData = { legL, legR, armL, armR, torso, phase: 0, wings, wingL, wingR };
   return g;
 }
 function animateRunner(g, speed, dt, down) {
   const u = g.userData; u.phase += speed * dt * 0.9;
   const s = Math.sin(u.phase) * Math.min(1, speed / 8) * 0.9;
   u.legL.rotation.x = s; u.legR.rotation.x = -s; u.armL.rotation.x = -s * 0.8; u.armR.rotation.x = s * 0.8;
+  if (u.wings.visible) { const f = Math.sin(performance.now() / 70) * 0.55; u.wingL.rotation.y = 0.35 + f; u.wingR.rotation.y = -0.35 - f; }
   g.rotation.z = down ? Math.sin(performance.now() / 40) * 0.25 : 0;
   g.position.y = down ? 0 : Math.abs(Math.cos(u.phase)) * 0.08 * Math.min(1, speed / 8);
+}
+
+/* ---- khói xì dầu ---- */
+const puffs = [];
+let puffGeo, puffMat;
+function puff(x, y, z) {
+  if (!R) return;
+  puffGeo ||= new THREE.SphereGeometry(0.35, 8, 6);
+  let p = puffs.find((q) => !q.alive);
+  if (!p) { if (puffs.length > 90) return; p = { mesh: new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: "#2b2b2b", transparent: true, opacity: 0.7, depthWrite: false })) }; puffs.push(p); R.scene.add(p.mesh); }
+  p.alive = true; p.age = 0; const side = Math.random() < 0.5 ? -1 : 1; p.vx = side * (0.8 + Math.random() * 0.8); p.vy = 1.6 + Math.random(); p.vz = -0.4 - Math.random() * 0.5;
+  p.mesh.position.set(x + side * 0.35, y, z - 0.3); p.mesh.visible = true;
+}
+function tickPuffs(dt) {
+  for (const p of puffs) {
+    if (!p.alive) continue;
+    p.age += dt; if (p.age > 1.6) { p.alive = false; p.mesh.visible = false; continue; }
+    p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+    p.mesh.scale.setScalar(0.45 + p.age * 0.9); p.mesh.material.opacity = 0.55 * (1 - p.age / 1.6);
+  }
 }
 
 /* =================== LƯỢT CHẠY =================== */
 let G = null, raf = 0;
 const others = {}; // id -> {name, buf:[{t,x,z,s}], mesh, last}
-function stopRace() { stopMusic(); cancelAnimationFrame(raf); raf = 0; if (G) { clearInterval(G.sendIv); clearInterval(G.qIv); } G = null; myRace = null; $("qm").classList.remove("on"); for (const id in others) removeOther(id); }
+function stopRace() { stopMusic(); for (const p of puffs) { p.alive = false; p.mesh.visible = false; } cancelAnimationFrame(raf); raf = 0; if (G) { clearInterval(G.sendIv); clearInterval(G.qIv); } G = null; myRace = null; $("qm").classList.remove("on"); for (const id in others) removeOther(id); }
 function removeOther(id) { const o = others[id]; if (o?.mesh) R.scene.remove(o.mesh); delete others[id]; }
 
 function onState(id, st) {
@@ -343,6 +382,7 @@ function onState(id, st) {
     const fresh = net.now() - st.sa < 3000; o.sayAt = st.sa;
     if (fresh && o.mesh && LINES[st.sy]) { showBubble(o.mesh, LINES[st.sy]); if (G && Math.abs((o.buf[o.buf.length - 1]?.z ?? -1e9) - G.z) < 30) say(LINES[st.sy], true, st.sm === 1); }
   }
+  o.wg = st.wg; o.ol = st.ol;
   o.buf.push({ t: st.t, x: st.x, z: st.z, s: st.s, v: st.v, y: st.y || 0, fl: st.fl || 0 }); if (o.buf.length > 8) o.buf.shift();
   if (screen === "s-result") renderRaceTable();
 }
@@ -372,13 +412,13 @@ async function startRace(r) {
 function sendState() {
   if (!G || !net) return;
   const s = G.state === "count" ? "run" : G.state;
-  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, sy: G.sayIdx || 0, sa: G.sayAt || 0, sm: G.sayM || 0, ok: G.answers.filter((a) => a.ok).length });
+  net.sendState({ r: G.race.id, n: me.name, x: +G.x.toFixed(2), z: +G.z.toFixed(1), y: +G.jy.toFixed(2), fl: G.flip > 0 ? 1 : 0, v: +curSpeed().toFixed(1), s: G.stumble > 0 ? "fall" : s, t: Math.round(net.now()), ft: G.finishT ? +G.finishT.toFixed(1) : 0, wg: G.fly ? 1 : 0, ol: G.oilUntil > G.t ? 1 : 0, sy: G.sayIdx || 0, sa: G.sayAt || 0, sm: G.sayM || 0, ok: G.answers.filter((a) => a.ok).length });
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1500); }
 function flash(a = 0.7) { const f = $("flash"); f.style.transition = "none"; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = 0; }); }
 function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 function addEffect(kind, mul, dur) { G.effects = G.effects.filter((e) => e.kind !== kind); G.effects.push({ kind, mul, until: G.t + dur }); }
-function curSpeed() { if (!G || G.state !== "run") return 0; let m = 1; for (const e of G.effects) m *= e.mul; if (G.stumble > 0) m *= 0.2; return BASE * m; }
+function curSpeed() { if (!G || G.state !== "run") return 0; let m = 1; for (const e of G.effects) m *= e.mul; if (G.stumble > 0) m *= 0.2; if (G.oilUntil > G.t) m = 0; return BASE * m; }
 function jump() { if (!G || G.state !== "run" || G.jy > 0 || G.stumble > 0) return; G.jv = 8.2; G.jy = 0.001; sfx("jump"); }
 function move(d) { if (!G || G.state !== "run") return; G.lane = Math.max(0, Math.min(2, G.lane + d)); }
 addEventListener("keydown", (e) => { if (screen !== "game") return; if (e.key === "ArrowUp" || e.key === " " || e.key === "w") { jump(); e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "a") { move(-1); e.preventDefault(); } if (e.key === "ArrowRight" || e.key === "d") { move(1); e.preventDefault(); } });
@@ -426,6 +466,13 @@ function update(dt) {
   if (G.state !== "run") return;
   G.effects = G.effects.filter((e) => e.until > G.t);
   if (G.stumble > 0) G.stumble -= dt;
+  if (G.fly) { // bay bằng cánh thiên thần, vượt qua trạm kế tiếp
+    const f = G.fly; f.t += dt; const k = Math.min(1, f.t / f.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    G.z = f.from + (f.to - f.from) * e; G.jy = Math.sin(Math.PI * k) * 7; G.x += (0 - G.x) * Math.min(1, dt * 2);
+    if (k >= 1) { G.fly = null; G.jy = 0; G.jv = 0; G.safe = G.t + 1.2; G.mesh.userData.wings.visible = false; sendState(); }
+    return;
+  }
+  if (G.oilUntil > G.t && (G.puffT = (G.puffT || 0) - dt) <= 0) { G.puffT = 0.12; puff(G.x, 1.0, G.z); }
   const v = curSpeed(); if (!(G.back > 0)) G.z += v * dt;
   if (G.back > 0) { const d = Math.min(G.back, 40 * dt); G.back -= d; G.z = Math.max(0, G.z - d); }
   if (G.jy > 0 || G.jv > 0) { G.jv -= 24 * dt; G.jy = Math.max(0, G.jy + G.jv * dt); if (G.jy === 0) G.jv = 0; }
@@ -487,10 +534,12 @@ function render(dt, srv) {
   if (G.state === "run" && Math.random() < dt * 0.06) flash(0.35);
   const sp = curSpeed();
   G.mesh.position.x = G.x; G.mesh.position.z = G.z; animateRunner(G.mesh, G.jy > 0 ? 3 : sp, dt, G.stumble > 0 && !G.flip); G.mesh.position.y += G.jy; G.mesh.rotation.x = G.flip > 0 ? (1 - G.flip / 0.75) * Math.PI * 2 : 0; if (G.flip > 0) G.mesh.position.y += Math.sin((1 - G.flip / 0.75) * Math.PI) * 1.2;
-  tickBubble(G.mesh);
+  tickBubble(G.mesh); tickPuffs(dt);
   const t = srv - 180;
   for (const id in others) {
     const o = others[id]; if (!o.mesh) continue; tickBubble(o.mesh);
+    o.mesh.userData.wings.visible = !!o.wg;
+    if (o.ol && o.mesh.visible && (o.puffT = (o.puffT || 0) - dt) <= 0) { o.puffT = 0.1; puff(o.mesh.position.x, 1.2, o.mesh.position.z); }
     if (o.race !== G.race.id) { o.mesh.visible = false; continue; }
     const p = sampleOther(o, t); if (!p) continue;
     o.mesh.visible = Math.abs(p.z - G.z) < 160;
@@ -540,10 +589,19 @@ function liveBoard() {
 }
 
 /* ---- câu hỏi tại trạm ---- */
+function takeOff() {
+  // vượt qua trạm kế tiếp: câu đó tính là đúng
+  const nextGate = G.gate + 1;
+  if (nextGate <= GATES) { G.answers.push({ q: G.qs[nextGate - 1], pick: G.qs[nextGate - 1].ans, ok: true, skip: true }); G.gate = nextGate; }
+  const to = Math.min(RACE - 5, (Math.min(nextGate, GATES) * GATE_GAP) + 12);
+  G.fly = { from: G.z, to, t: 0, dur: 3.2 }; G.mesh.userData.wings.visible = true;
+  sfx("fly"); flash(0.6); toast("👼 Mọc cánh thiên thần! Bay qua trạm " + nextGate); hud(); sendState();
+}
 function ask() {
   G.state = "q"; sendState();
   const q = G.qs[G.gate - 1];
-  $("q-tp").textContent = q.topic; $("q-no").textContent = "Trạm " + G.gate + "/" + GATES;
+  $("q-tp").textContent = (q.dia ? "💎 Kim Cương · " : "") + q.topic; $("q-no").textContent = "Trạm " + G.gate + "/" + GATES;
+  $("qm").classList.toggle("dia", !!q.dia);
   $("q-t").textContent = q.q; $("q-ex").className = "ex"; $("q-go").className = "btn navy";
   $("q-o").innerHTML = q.opts.map((o, i) => `<button type="button" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("");
   $("qm").classList.add("on");
@@ -552,15 +610,15 @@ function ask() {
     if (answered) return; answered = true; clearInterval(G.qIv);
     const ok = i === q.ans; G.answers.push({ q, pick: i, ok });
     $("q-o").querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === q.ans) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
-    $("q-ex").innerHTML = `<div class="v ${ok ? "ok" : "no"}">${ok ? "Chính xác! ⚡ Sét tăng tốc 4 giây" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "⏪ Bị đẩy lùi " + BACK_M + " m"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;
+    $("q-ex").innerHTML = `<div class="v ${ok ? "ok" : "no"}">${q.dia ? (ok ? "Chính xác! 👼 Mọc cánh thiên thần, bay vượt qua trạm kế tiếp" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "💨 Phụt xì dầu, đứng máy " + OIL_S + " giây") : ok ? "Chính xác! ⚡ Sét tăng tốc 4 giây" : (i < 0 ? "Hết giờ! " : "Chưa đúng. ") + "⏪ Bị đẩy lùi " + BACK_M + " m"}</div>${esc(q.explain)}<small>Nguồn: ${esc(q.source)}</small>`;
     $("q-ex").classList.add("on"); $("q-go").classList.add("on");
-    G.pending = ok ? ["boost", 1.7, 4] : null; sfx(ok ? "ok" : "bad");
+    G.pending = q.dia ? (ok ? "fly" : "oil") : ok ? ["boost", 1.7, 4] : null; sfx(ok ? "ok" : "bad");
     hud();
   };
   const tick = () => { const left = T - (performance.now() - start) / 1000; $("q-tm").style.width = Math.max(0, (left / T) * 100) + "%"; if (left <= 0 && !answered) choose(-1); };
   clearInterval(G.qIv); G.qIv = setInterval(tick, 100); tick();
   $("q-o").onclick = (e) => { const b = e.target.closest("button"); if (b) choose(+b.dataset.i); };
-  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; if (G.pending) { addEffect(...G.pending); flash(0.8); sfx("zap"); } else { G.back = BACK_M; toast("⏪ Trả lời sai, lùi " + BACK_M + " m!"); } sendState(); };
+  $("q-go").onclick = () => { if (!answered) return; $("qm").classList.remove("on"); G.state = "run"; G.safe = G.t + 1.5; if (G.pending === "fly") takeOff(); else if (G.pending === "oil") { G.oilUntil = G.t + OIL_S; sfx("oil"); toast("💨 Phụt xì dầu! Đứng máy " + OIL_S + " giây"); } else if (G.pending) { addEffect(...G.pending); flash(0.8); sfx("zap"); } else { G.back = BACK_M; toast("⏪ Trả lời sai, lùi " + BACK_M + " m!"); } sendState(); };
 }
 
 /* ---- về đích ---- */

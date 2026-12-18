@@ -114,6 +114,8 @@ export function sfx(kind) {
   else if (kind === "bad") osc("sawtooth", 220, t, 0.35, 0.25, sfxGain, 110);
   else if (kind === "go") { osc("square", 660, t, 0.12, 0.25, sfxGain); osc("square", 990, t + 0.14, 0.3, 0.25, sfxGain); }
   else if (kind === "beep") osc("square", 520, t, 0.1, 0.2, sfxGain);
+  else if (kind === "fly") { [0, 4, 7, 11, 14, 19].forEach((n, i) => osc("sine", NOTE(79 + n), t + i * 0.07, 0.6, 0.18, sfxGain)); noise(t, 0.8, 0.2, 5000, sfxGain); }
+  else if (kind === "oil") { for (let i = 0; i < 6; i++) { noise(t + i * 0.16, 0.12, 0.5, 200 + i * 40, sfxGain); osc("sawtooth", 90 - i * 8, t + i * 0.16, 0.12, 0.25, sfxGain, 50); } }
   else if (kind === "win") [0, 4, 7, 12].forEach((n, i) => osc("triangle", NOTE(74 + n), t + i * 0.12, 0.4, 0.35, sfxGain));
 }
 
